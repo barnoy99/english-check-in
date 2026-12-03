@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00663b">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="שי, בוא נבדוק את האנגלית">
+<meta property="og:description" content="שאלון של חצי שעה לפני שבונים לך אפליקציה לאנגלית">
+<title>Shay's English check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friend's placement check, warm but exact
+   IDEA a highway drive: each part of the quiz is an exit sign, because he may well learn in the car
+   PICTURE the sign band: exit plates over an asphalt lane, a small car driving to the current exit
+   COLOUR highway-sign green, white, sign amber for "you are here" and selections; asphalt at night
+   TYPE Overpass (heir of the road-sign face) for Latin + Rubik for Hebrew
+   LAYOUT sign band across the top, one centred question card, sticky back/next bar; phone same order */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0e1512);--ink:light-dark(#102019,#e8efe9);--mut:light-dark(#53635b,#9fb0a6);--card:light-dark(#fff,#16201b);--line:light-dark(#d3ddd7,#2b3a32);--green:light-dark(#00663b,#0a5230);--green2:light-dark(#00804a,#1d9e62);--amber:#ffc72c;--tar:#1f2924;--soft:light-dark(#e6f2eb,#1b2d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Overpass','Rubik',system-ui,sans-serif;overflow-x:clip;margin:0}
+[dir=rtl]{font-family:'Rubik','Overpass',system-ui,sans-serif}
+[dir=ltr]{font-family:'Overpass','Rubik',system-ui,sans-serif}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin-inline:auto}
+header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h1 span{display:block;font:600 16px/1.3 'Overpass',sans-serif;letter-spacing:0;opacity:.85;margin-top:6px}
+.eta{border:2px solid #fff;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap;font-size:16px}
+.exits{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:20px}
+.ex{border:2px solid rgba(255,255,255,.85);border-radius:7px;padding:5px 2px 4px;text-align:center;font-size:14px;line-height:1.2;background:transparent;color:#fff}
+.ex b{display:block;font:800 13px/1 'Overpass',sans-serif;opacity:.8}
+.ex.done{background:rgba(255,255,255,.16)}
+.ex.now{background:var(--amber);border-color:var(--amber);color:#1a1a1a}
+.ex.now b{opacity:1}
+.lane{position:relative;margin-top:14px;background:var(--tar);overflow:hidden}
+.lanein{position:relative;height:46px}
+.lane::before{content:"";position:absolute;inset-inline:0;top:50%;height:3px;margin-top:-1px;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px);opacity:.75}
+.car{position:absolute;top:7px;inset-inline-start:0;width:64px;height:32px;transition:inset-inline-start .9s cubic-bezier(.4,.1,.2,1)}
+.lane .sub{position:absolute;inset-inline-end:0;top:12px;color:#cfd8d2;font-size:14px;background:var(--tar);padding-inline:8px}
+main{padding-block:26px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px)}
+.card h2{font-size:clamp(24px,4.6vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.en{color:var(--mut);font:600 15px/1.3 'Overpass',sans-serif}
+.lead{font-size:17px;margin:14px 0 0}
+.lead li{margin-bottom:6px}
+.fld{margin-top:22px}
+.lab{display:block;font-weight:500;margin-bottom:8px}
+.lab small{display:block;color:var(--mut);font:400 14px/1.3 'Overpass',sans-serif;margin-top:2px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--green2) 45%,transparent);border-color:var(--green2)}
+.num{max-width:9em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:16px;min-height:44px;padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;position:relative}
+.chip:hover{border-color:var(--green2)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#1a1a1a;font-weight:700;font-size:14px;margin-inline-end:6px}
+.scale{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scale .chip{width:48px;padding:0;justify-content:center}
+.scale small{color:var(--mut);font-size:14px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:500}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.ins{color:var(--mut);margin:0 0 14px;font-size:16px}
+.q{font-size:clamp(21px,4.4vw,26px);line-height:1.35;font-weight:600;margin:4px 0 20px}
+.q .bl{display:inline-block;width:3.2em;border-bottom:3px solid var(--amber);margin-inline:4px;transform:translateY(-4px)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+.opt{font:inherit;font-size:18px;text-align:start;min-height:54px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--green2);background:var(--soft)}
+.opt.on{background:var(--green);border-color:var(--green);color:#fff}
+.idk{margin-top:14px;font:inherit;font-size:16px;background:none;border:1.5px dashed var(--line);border-radius:12px;padding:10px 16px;color:var(--mut);cursor:pointer;min-height:44px}
+.idk.on{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.psg{background:var(--soft);border-radius:12px;padding:16px 18px;margin:0 0 18px;font-size:17px;line-height:1.6;white-space:pre-line}
+.play{display:flex;align-items:center;gap:14px;margin:6px 0 20px;flex-wrap:wrap}
+.pbtn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:18px;background:var(--amber);color:#1a1a1a;border:0;border-radius:999px;padding:12px 22px 12px 18px;min-height:52px;cursor:pointer}
+.pbtn:disabled{opacity:.45;cursor:default}
+.pbtn svg{width:22px;height:22px}
+.warn{background:#fff4d1;color:#3d2e00;border-radius:10px;padding:10px 14px;font-size:15px;margin-top:12px}
+.cnt{color:var(--mut);font-size:14px;margin-top:8px;text-align:end}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar .wrap{display:flex;align-items:center;gap:12px}
+.bar span{flex:1;text-align:center;color:var(--mut);font-size:14px}
+.btn{font:inherit;font-weight:700;font-size:17px;border-radius:12px;padding:11px 22px;min-height:48px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.btn.go:hover{background:var(--green2)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.pbtn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.res{display:grid;gap:12px;margin-top:20px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto 3.2em;align-items:center;gap:12px}
+.track{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--green2);border-radius:7px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lv{font:800 16px/1 'Overpass',sans-serif;background:var(--amber);color:#1a1a1a;border-radius:6px;padding:6px 0;text-align:center}
+.legend{color:var(--mut);font-size:14px;margin-top:12px}
+.send{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#out{margin-top:14px;min-height:180px;font:14px/1.45 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.ok{color:var(--green2);font-weight:700;margin-inline-start:6px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ex{font-size:0;padding:6px 0}.ex b{font-size:15px}.lane .sub{display:none}.row{grid-template-columns:6.5em minmax(0,1fr) auto 2.8em;gap:8px}}
+@media(prefers-reduced-motion:reduce){.car{transition:none}}
+</style>
+</head>
+<body>
+
+<div dir="rtl" lang="he">
+<header>
+  <div class="pad"><div class="wrap">
+    <div class="top">
+      <h1>שי, בוא נבדוק את האנגלית<span dir="ltr">Shay's English check-in</span></h1>
+      <div class="eta" id="eta">≈ 30 דק׳</div>
+    </div>
+    <div class="exits" id="exits"></div>
+  </div></div>
+    <div class="lane"><div class="pad"><div class="wrap lanein">
+      <svg class="car" id="car" viewBox="0 0 64 32" aria-hidden="true"><path d="M6 21c0-4 2-6 6-7l8-6c2-1.5 4-2 7-2h14c3 0 5 1 7 3l5 5c4 1 6 3 6 7v2H6z" fill="#fff"/><path d="M22 9.5c1.5-1 3-1.5 5-1.5h5v6H16zM35 8h5c2 0 3.5.6 5 2l3.5 4H35z" fill="#1f2924"/><circle cx="17" cy="24" r="5.5" fill="#111"/><circle cx="17" cy="24" r="2.2" fill="#bbb"/><circle cx="48" cy="24" r="5.5" fill="#111"/><circle cx="48" cy="24" r="2.2" fill="#bbb"/><rect x="4" y="17" width="4" height="2.4" rx="1" fill="#ffc72c"/></svg>
+      <span class="sub" id="laneTxt"></span>
+    </div></div></div>
+</header>
+<main class="pad"><div class="wrap card" id="card"></div></main>
+<nav class="bar pad" id="bar"><div class="wrap"><button class="btn" id="back" type="button">הקודם</button><span id="pos" dir="ltr"></span><button class="btn go" id="next" type="button">הבא</button></div></nav>
+</div>
+
+<script>
+{
+const KEY='shay-en-check-1';
+const SECS=[['me','עליך','About you'],['goal','מטרות','Goals'],['time','זמן','Time & habits'],['voc','מילים','Vocabulary'],['gram','דקדוק','Grammar'],['lis','שמיעה','Listening'],['read','קריאה','Reading'],['write','כתיבה','Writing'],['speak','דיבור','Speaking']];
+const SI=Object.fromEntries(SECS.map((s,i)=>[s[0],i]));
+const INS={voc:'בחר את המילה שמתאימה למשפט. השאלות נהיות קשות יותר בכוונה.',gram:'בחר את האפשרות הנכונה. גם כאן זה מתקשה בהדרגה.',lis:'לחץ על הכפתור כדי לשמוע. אפשר לשמוע עד פעמיים.',read:'קרא את הטקסט וענה על השאלה.'};
+const F=(t,id,he,en,x={})=>Object.assign({t,id,he,en},x);
+const YN3=['כן|Yes','אולי|Maybe','לא|No'];
+
+const PSG={A:`Hi Shay,
+
+Thanks again for your help with the order last week. The customer was very happy.
+
+I'm writing to let you know that I'll be out of the office from Monday to Wednesday. My daughter is having a small operation (nothing serious, don't worry).
+
+If anything urgent comes up, please call Michal, not me. I'll check my email in the evenings, but I might not answer right away.
+
+See you on Thursday,
+Tom`,
+B:`Many people assume that the best way to learn a language is to study grammar rules first and practise speaking later. Research suggests the opposite may be closer to the truth. Learners who hear and read large amounts of language they can mostly understand, through conversation, podcasts or television, tend to pick up grammar more naturally than those who memorise rules in isolation. That is not to say rules are useless: they can help adults notice patterns they would otherwise miss. But without regular listening and speaking, knowledge of the rules rarely turns into fluent speech.`};
+
+const S=[
+{k:'intro'},
+{k:'form',s:'me',h:'קצת עליך',e:'About you',sec:70,f:[
+ F('text','name','איך אתה כותב את השם שלך באותיות לועזיות?','Name in English',{ltr:1,ph:'...'}),
+ F('num','age','בן כמה אתה?','Age'),
+ F('text','city','איפה אתה גר?','Lives in'),
+ F('one','native','שפת אם','Native language',{o:['עברית|Hebrew','רוסית|Russian','ערבית|Arabic','אמהרית|Amharic','צרפתית|French','ספרדית|Spanish','אחרת|Other']}),
+ F('text','langs','שפות נוספות שאתה מדבר (אם יש)','Other languages')]},
+{k:'form',s:'me',h:'משפחה',e:'Family',sec:50,f:[
+ F('one','status','מצב משפחתי','Family status',{o:['נשוי|Married','בזוגיות|In a relationship','רווק|Single','גרוש|Divorced','אחר|Other']}),
+ F('num','kids','כמה ילדים יש לך?','Children'),
+ F('text','kidsAges','בני כמה הילדים?','Children ages'),
+ F('one','kidsEn','הילדים מדברים אנגלית?','Kids speak English',{o:['אין ילדים|No kids','לא|No','קצת|A little','טוב|Well','מצוין|Fluently']})]},
+{k:'form',s:'me',h:'עבודה',e:'Work',sec:75,f:[
+ F('text','job','במה אתה עובד? תפקיד ותחום','Job / field'),
+ F('one','workFreq','כמה אנגלית יש לך היום בעבודה?','English at work',{o:['אין בכלל|None','לפעמים|Sometimes','כל שבוע|Weekly','כל יום|Daily']}),
+ F('many','workHow','באיזו צורה? (אפשר כמה)','How English shows up at work',{o:['מיילים|Emails','צ׳אט / וואטסאפ|Chat / WhatsApp','שיחות טלפון|Phone calls','זום ופגישות|Zoom & meetings','מסמכים וחוזים|Documents & contracts','לקוחות או ספקים מחו״ל|Clients/suppliers abroad','תוכנות ומערכות באנגלית|Software in English','מצגות|Presentations','אף אחד מאלה|None']}),
+ F('one','edu','השכלה','Education',{o:['תיכון|High school','תעודה מקצועית|Vocational cert.','תואר ראשון|BA/BSc','תואר שני ומעלה|MA+']})]},
+{k:'form',s:'me',h:'האנגלית שלך עד היום',e:'English history',sec:90,f:[
+ F('one','bagrut','בגרות באנגלית','Bagrut English',{o:['3 יח״ל|3 units','4 יח״ל|4 units','5 יח״ל|5 units','לא עשיתי|None','לא זוכר|Not sure']}),
+ F('many','after','איפה עוד למדת או תרגלת מאז? (אפשר כמה)','Learned since school',{o:['קורס|Course','מורה פרטי|Private tutor','אפליקציה (דואולינגו וכו׳)|App (Duolingo etc.)','בצבא|Army','בעבודה|At work','בחו״ל|Abroad','מסדרות ושירים|Series & songs','כלום מאז התיכון|Nothing since school']}),
+ F('text','abroad','גרת או טיילת הרבה בחו״ל? איפה ולכמה זמן?','Time abroad'),
+ F('area','tried','ניסית כבר ללמוד אנגלית? מה עבד, ולמה הפסקת?','Past attempts')]},
+{k:'form',s:'me',h:'איך אתה מרגיש עם האנגלית',e:'Self-assessment',sec:70,f:[
+ F('scale','saListen','להבין כשמדברים אליי','Self: understanding speech'),
+ F('scale','saSpeak','לדבר','Self: speaking'),
+ F('scale','saRead','לקרוא','Self: reading'),
+ F('scale','saWrite','לכתוב','Self: writing'),
+ F('scale','saConf','הביטחון לפתוח את הפה','Self: confidence to speak'),
+ F('area','hardest','מה הכי קשה לך, או הכי מתסכל?','Hardest / most frustrating')]},
+{k:'form',s:'me',h:'מה מעניין אותך',e:'Interests',sub:'כדי שהתרגול יהיה על דברים שבאמת מעניינים אותך.',sec:60,f:[
+ F('many','interests','תחומים (אפשר כמה)','Interests',{o:['כדורגל|Football','ספורט אחר|Other sports','רכבים|Cars','טכנולוגיה|Tech','בישול ואוכל|Food & cooking','טיולים|Travel','מוזיקה|Music','סדרות וסרטים|Series & films','היסטוריה|History','עסקים וכסף|Business & money','חדשות ופוליטיקה|News & politics','בריאות וכושר|Health & fitness','משפחה וילדים|Family & kids']}),
+ F('text','intMore','משהו ספציפי? קבוצה, סדרה, תחביב','Specific interests'),
+ F('many','consume','מה אתה כבר רואה או שומע באנגלית?','Already consumes in English',{o:['סדרות עם כתוביות בעברית|Series, Hebrew subs','סדרות עם כתוביות באנגלית|Series, English subs','סדרות בלי כתוביות|Series, no subs','שירים|Songs','יוטיוב|YouTube','פודקאסטים|Podcasts','חדשות|News','כתבות או ספרים|Articles / books','כמעט כלום|Almost nothing']})]},
+{k:'form',s:'goal',h:'למה אנגלית, ולמה עכשיו?',e:'Why now',sec:90,f:[
+ F('area','why','מה גרם לך לרצות לשפר את האנגלית עכשיו?','Why now'),
+ F('many','where','באילו מצבים תשתמש באנגלית? (אפשר כמה)','Situations',{o:['פגישות ושיחות בעבודה|Work meetings & calls','מיילים בעבודה|Work emails','ראיון עבודה|Job interview','לקוחות|Customers','מצגות|Presentations','טיולים בחו״ל|Travel','מעבר לגור בחו״ל|Relocating abroad','סדרות וסרטים בלי כתוביות|Series without subs','חדשות ופודקאסטים|News & podcasts','קריאת ספרים וכתבות|Reading','לעזור לילדים בשיעורים|Kids\' homework','חברים ומשפחה בחו״ל|Friends/family abroad','מבחן או תעודה|Exam / certificate']})]},
+{k:'form',s:'goal',h:'מה הכי חשוב לך?',e:'Priorities',sec:80,f:[
+ F('rank','top3','בחר 3 לפי הסדר: הראשון שתלחץ הוא החשוב ביותר','Top 3 priorities (in order)',{o:['לדבר בשטף|Speak fluently','להבין כשמדברים מהר|Understand fast speech','מבטא והגייה|Pronunciation','אוצר מילים|Vocabulary','דקדוק נכון|Correct grammar','לקרוא|Reading','לכתוב מיילים והודעות|Writing emails/messages']}),
+ F('area','stuck','ספר על פעם אחרונה שהאנגלית תקעה אותך. מה קרה?','A recent moment English failed him')]},
+{k:'form',s:'goal',h:'המטרה',e:'Target',sec:70,f:[
+ F('area','success','בעוד חצי שנה, מה תרצה להצליח לעשות באנגלית שהיום אתה לא מצליח?','Success in 6 months'),
+ F('text','deadline','יש תאריך או אירוע שמתקרב? טיסה, ראיון, כנס...','Deadline / event'),
+ F('one','accent','איזה מבטא מעניין אותך?','Accent',{o:['אמריקאי|American','בריטי|British','לא משנה לי|Doesn\'t matter']})]},
+{k:'form',s:'time',h:'כמה זמן יש לך',e:'Time',sec:60,f:[
+ F('one','minutes','כמה דקות ביום אתה יכול באמת להקדיש? (בכנות)','Minutes per day',{o:['5|5','10|10','15|15','20|20','30|30','45+|45+']}),
+ F('one','days','כמה ימים בשבוע?','Days per week',{o:['2–3|2–3','4–5|4–5','כל יום|Every day']}),
+ F('many','when','מתי ביום? (אפשר כמה)','When',{o:['בבוקר לפני העבודה|Early morning','בנסיעה ברכב|Driving','בתחבורה ציבורית|Public transport','בהפסקות בעבודה|Work breaks','בערב|Evening','בסוף השבוע|Weekends','בהליכה או ספורט|Walking / exercise','תוך כדי עבודות בית|Chores']})]},
+{k:'form',s:'time',h:'ברכב',e:'Driving',sec:60,f:[
+ F('one','drive','כמה זמן אתה נוהג ביום, בערך?','Driving per day',{o:['כמעט לא נוהג|Hardly','עד 20 דק׳|Under 20 min','20–40 דק׳|20–40 min','40–60 דק׳|40–60 min','יותר משעה|1h+']}),
+ F('one','alone','בדרך כלל אתה לבד ברכב?','Usually alone in car',{o:['כן|Yes','לפעמים|Sometimes','כמעט אף פעם|Rarely']}),
+ F('one','carSpeak','מוכן לדבר בקול באנגלית תוך כדי נהיגה? (חזרה אחרי משפטים, תשובות)','Will speak aloud while driving',{o:YN3}),
+ F('many','carTech','מה יש לך?','Car / audio setup',{o:['בלוטות׳ ברכב|Car Bluetooth','Android Auto|Android Auto','CarPlay|CarPlay','אוזניות|Headphones','כלום מזה|None']})]},
+{k:'form',s:'time',h:'איך נוח לך ללמוד',e:'Learning style',sec:80,f:[
+ F('one','phone','איזה טלפון יש לך?','Phone',{o:['אנדרואיד|Android','אייפון|iPhone']}),
+ F('many','mode','מה הכי כיף או נוח לך? (אפשר כמה)','Preferred modes',{o:['להקשיב|Listening','לקרוא|Reading','לדבר בקול|Speaking aloud','לכתוב|Writing','משחקים ותחרות|Games']}),
+ F('one','chunks','מה עדיף?','Session shape',{o:['כמה מנות קצרות ביום|Several short bits','סשן אחד ארוך יותר|One longer session']}),
+ F('one','correct','כשאתה טועה בדיבור:','Corrections',{o:['תתקנו אותי מיד|Correct me right away','תנו לי לדבר ותתקנו בסוף|Let me talk, correct after']}),
+ F('one','appLang','ההסברים באפליקציה יהיו:','App instructions in',{o:['בעברית|Hebrew','באנגלית|English','מעורב|Mixed']}),
+ F('one','ai','מוכן לנהל שיחה בקול באנגלית עם בינה מלאכותית?','Voice chat with an AI',{o:YN3}),
+ F('one','remind','תזכורת יומית בטלפון?','Daily reminder',{o:['כן|Yes','לא|No']}),
+ F('area','more','עוד משהו שחשוב שנדע?','Anything else')]},
+{k:'note',s:'voc',h:'עכשיו קצת אנגלית',e:'The English part',sec:30,p:['זה לא מבחן שעוברים או נכשלים בו. המטרה היא לדעת מאיפה מתחילים.','השאלות נהיות קשות בהדרגה, ובסוף כל חלק הן קשות גם למי שמדבר טוב. זה בכוונה.','אם אתה לא יודע, לחץ "לא יודע". ניחוש מקלקל את התמונה.','בלי מתרגם, בלי גוגל ובלי AI. רק אתה.']},
+{k:'mc',s:'voc',id:'v1',lv:'A1',q:'I drink ___ every morning.',o:['chair','coffee','window','blue'],a:1},
+{k:'mc',s:'voc',id:'v2',lv:'A1',q:'The opposite of "cheap" is ___.',o:['small','slow','expensive','easy'],a:2},
+{k:'mc',s:'voc',id:'v3',lv:'A2',q:'Can you ___ me with this box? It\'s heavy.',o:['help','lend','bring','say'],a:0},
+{k:'mc',s:'voc',id:'v4',lv:'A2',q:'Our flight was ___ because of the storm.',o:['broken','closed','stopped','cancelled'],a:3},
+{k:'mc',s:'voc',id:'v5',lv:'B1',q:'She\'s very ___. She\'s always on time and does what she promises.',o:['jealous','reliable','generous','curious'],a:1},
+{k:'mc',s:'voc',id:'v6',lv:'B1',q:'Can you ___ the kids from school today? I\'m stuck at work.',o:['pick up','pick out','take off','look after'],a:0},
+{k:'mc',s:'voc',id:'v7',lv:'B1',q:'The client wants to meet. Let\'s ___ a meeting for next Tuesday.',o:['give up','turn down','set up','run out'],a:2},
+{k:'mc',s:'voc',id:'v8',lv:'B2',q:'The new law had a huge ___ on small businesses.',o:['effort','impact','issue','account'],a:1},
+{k:'mc',s:'voc',id:'v9',lv:'B2',q:'Everyone knew he was wrong, but he was ___ to admit it.',o:['eager','willing','keen','reluctant'],a:3},
+{k:'mc',s:'voc',id:'v10',lv:'B2',q:'I can\'t ___ the noise from the neighbours anymore. We\'re moving.',o:['put up with','get on with','come up with','catch up with'],a:0},
+{k:'mc',s:'voc',id:'v11',lv:'C1',q:'The talks reached a ___: neither side was willing to budge.',o:['milestone','stalemate','breakthrough','consensus'],a:1},
+{k:'mc',s:'voc',id:'v12',lv:'C1',q:'His explanation was so ___ that nobody could follow it.',o:['concise','lucid','convoluted','candid'],a:2},
+{k:'mc',s:'voc',id:'v13',lv:'C1',q:'The report ___ the risks, making them look smaller than they really are.',o:['highlighted','overstated','outlined','downplayed'],a:3},
+{k:'mc',s:'gram',id:'g1',lv:'A1',q:'She ___ in Tel Aviv.',o:['live','lives','living','is live'],a:1},
+{k:'mc',s:'gram',id:'g2',lv:'A1',q:'___ you like coffee?',o:['Do','Are','Does','Is'],a:0},
+{k:'mc',s:'gram',id:'g3',lv:'A2',q:'Yesterday I ___ to the beach with my kids.',o:['go','gone','went','have gone'],a:2},
+{k:'mc',s:'gram',id:'g4',lv:'A2',q:'There aren\'t ___ eggs in the fridge.',o:['some','much','no','any'],a:3},
+{k:'mc',s:'gram',id:'g5',lv:'B1',q:'I ___ at this company since 2015.',o:['work','have worked','am working','worked'],a:1},
+{k:'mc',s:'gram',id:'g6',lv:'B1',q:'If it rains tomorrow, we ___ at home.',o:['will stay','would stay','stayed','are stay'],a:0},
+{k:'mc',s:'gram',id:'g7',lv:'B1',q:'That\'s the man ___ car was stolen.',o:['who','which','whose','whom'],a:2},
+{k:'mc',s:'gram',id:'g8',lv:'B2',q:'After ten years in London, he\'s used to ___ on the left.',o:['drive','driving','drove','be driving'],a:1},
+{k:'mc',s:'gram',id:'g9',lv:'B2',q:'If I ___ about the traffic, I would have left earlier.',o:['knew','have known','would know','had known'],a:3},
+{k:'mc',s:'gram',id:'g10',lv:'B2',q:'By the time the manager arrived, the report ___.',o:['had been finished','has finished','was finishing','finished'],a:0},
+{k:'mc',s:'gram',id:'g11',lv:'B2',q:'She suggested ___ a taxi.',o:['to take','take','taking','that taking'],a:2},
+{k:'mc',s:'gram',id:'g12',lv:'C1',q:'Not only ___ late, but he also forgot the documents.',o:['he arrived','did he arrive','he did arrive','arrived he'],a:1},
+{k:'mc',s:'gram',id:'g13',lv:'C1',q:'I\'d rather you ___ tell anyone about this yet.',o:['don\'t','won\'t','didn\'t','not'],a:2},
+{k:'note',s:'lis',h:'שמיעה',e:'Listening',sec:20,p:['תצטרך רמקול או אוזניות. בדוק שהווליום פתוח.','כל קטע אפשר לשמוע פעמיים. השאלות בעברית, כדי לבדוק רק את השמיעה.','אם לא שומעים כלום, יש כפתור לדלג.']},
+{k:'mc',s:'lis',id:'l1',lv:'A1',he:1,say:'Hi, my name is Dan. I\'m thirty-four, and I live in Haifa with my wife and our two kids.',rate:.85,q:'כמה ילדים יש לדן?',o:['אחד','שניים','שלושה','ארבעה'],a:1},
+{k:'mc',s:'lis',id:'l2',lv:'A2',he:1,say:'The train to Tel Aviv leaves from platform three at ten fifteen. Please have your tickets ready.',rate:.9,q:'מתי יוצאת הרכבת?',o:['10:50','3:10','10:15','10:30'],a:2},
+{k:'mc',s:'lis',id:'l3',lv:'B1',he:1,say:'Hi, this is Sarah from the dental clinic. I\'m calling to move your appointment from Tuesday to Thursday morning, because the doctor is sick. Please call us back to confirm.',rate:.95,q:'למה התור הוזז?',o:['כי ביקשת להזיז אותו','כי הרופא חולה','כי המרפאה סגורה ביום שלישי','כי יש חג'],a:1},
+{k:'mc',s:'lis',id:'l4',lv:'B1',he:1,say:'Thanks for joining the call, everyone. Before we look at the numbers, just a reminder: the deadline for the project has been pushed back two weeks, so we have a bit more time than we thought.',rate:1,q:'מה קרה לדדליין של הפרויקט?',o:['הוקדם בשבועיים','בוטל','נדחה בשבועיים','לא השתנה'],a:2},
+{k:'mc',s:'lis',id:'l5',lv:'B2',he:1,say:'Honestly, I wasn\'t expecting much from the new manager, but she\'s really turned things around. People actually look forward to the Monday meeting now, which is something I never thought I\'d say.',rate:1.05,q:'מה הדובר חושב על המנהלת החדשה?',o:['הוא מאוכזב ממנה','הוא הופתע לטובה','הוא עדיין חושד בה','הוא כועס עליה'],a:1},
+{k:'mc',s:'lis',id:'l6',lv:'B2',he:1,say:'I\'d love to come, but I\'m completely swamped this week. Can I take a rain check?',rate:1.05,q:'מה הדובר אומר?',o:['הוא יבוא רק אם ירד גשם','הוא עמוס מאוד ורוצה לקבוע לפעם אחרת','הוא צריך לבדוק את מזג האוויר','הוא יבוא בשמחה'],a:1},
+{k:'mc',s:'lis',id:'l7',lv:'C1',he:1,say:'While the company\'s revenue grew steadily last year, its profits didn\'t keep pace, largely because the cost of raw materials rose faster than it could pass those costs on to its customers.',rate:1.1,q:'למה הרווחים לא גדלו כמו ההכנסות?',o:['ההכנסות ירדו','הלקוחות עזבו','חומרי הגלם התייקרו מהר יותר ממה שאפשר היה להעביר ללקוחות','החברה הורידה מחירים בכוונה'],a:2},
+{k:'dict',s:'lis',id:'dict',say:'We need to finish the report before the meeting on Wednesday.'},
+{k:'mc',s:'read',id:'r1',lv:'A2',he:1,psg:'A',q:'למה תום כותב?',o:['כדי להתלונן על הזמנה','כדי להודות ולהודיע שלא יהיה במשרד','כדי לבקש עזרה עם הבת שלו','כדי להזמין לפגישה'],a:1},
+{k:'mc',s:'read',id:'r2',lv:'A2',he:1,psg:'A',q:'יש בעיה דחופה ביום שלישי. מה שי צריך לעשות?',o:['לשלוח מייל לתום','להתקשר לתום','להתקשר למיכל','לחכות ליום חמישי'],a:2},
+{k:'mc',s:'read',id:'r3',lv:'B1',he:1,psg:'A',q:'מה הכוונה ב־"nothing serious"?',o:['הניתוח לא מסוכן','הניתוח בוטל','תום מתבדח','תום מודאג מאוד'],a:0},
+{k:'mc',s:'read',id:'r4',lv:'B2',psg:'B',q:'What is the main idea of the text?',o:['Grammar rules are useless for adults.','Lots of understandable listening and speaking matters more than rules alone.','Children learn languages faster than adults.','Watching TV is a waste of time for learners.'],a:1},
+{k:'mc',s:'read',id:'r5',lv:'B2',psg:'B',q:'According to the text, how can grammar rules help?',o:['They help adults notice patterns.','They should always come first.','They replace the need to listen.','They make you speak faster.'],a:0},
+{k:'mc',s:'read',id:'r6',lv:'B2',psg:'B',q:'"Knowledge of the rules rarely turns into fluent speech" means the rules…',o:['usually lead to fluent speech','almost never lead to fluent speech on their own','are rarely studied','turn into writing skills'],a:1},
+{k:'mc',s:'read',id:'r7',lv:'C1',psg:'B',q:'"Memorise rules in isolation" means memorise them…',o:['alone in a quiet room','without using the language for real','very slowly','with a private teacher'],a:1},
+{k:'form',s:'write',h:'כתיבה',e:'Writing',sub:'כתוב באנגלית, בלי מתרגם. טעויות זה בסדר גמור, זה בדיוק מה שאנחנו רוצים לראות.',sec:150,f:[
+ F('area','w1','Write 2–4 sentences about yourself: your work, your family, what you like to do.','Writing 1: about himself',{ltr:1}),
+ F('area','w2','Describe a problem you had recently, at work or at home, and how you solved it. Write as much as you can.','Writing 2: a problem he solved',{ltr:1,rows:7}),
+ F('check','wSelf','כתבתי לבד, בלי מתרגם ובלי AI','Wrote it without help')]},
+{k:'speak',s:'speak',sec:200},
+{k:'done'}
+];
+
+const st={i:0,ans:{},t:{},plays:{},start:0,end:0};
+let enter=Date.now(),confirmReset=false;
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+
+const $=id=>document.getElementById(id);
+const card=$('card');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const he=o=>o.split('|')[0],en=o=>o.split('|').pop();
+const estSec=sc=>sc.k==='form'?Math.round(sc.sec*.8):sc.sec||({mc:sc.s==='lis'?35:sc.s==='read'?35:16,dict:50,intro:30,done:0}[sc.k]||60);
+
+$('exits').innerHTML=SECS.map((s,i)=>`<div class="ex" data-i="${i}"><b>${i+1}</b>${s[1]}</div>`).join('');
+
+/* ---------- audio ---------- */
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=v.find(v=>/en[-_]US/i.test(v.lang)&&/google/i.test(v.name))||v.find(v=>/en[-_]US/i.test(v.lang))||v.find(v=>/en[-_]GB/i.test(v.lang))||v[0]||null}catch(e){}};
+const hasTTS='speechSynthesis' in window;
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,rate){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate||1;speechSynthesis.speak(u)}
+const playIcon='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+
+/* ---------- fields ---------- */
+function fieldHTML(f){
+  const lab=`<label class="lab" for="${f.id}"${f.ltr?' dir="ltr" lang="en"':''}>${esc(f.he)}</label>`;
+  const head=`<div class="lab">${esc(f.he)}</div>`;
+  if(f.t==='text')return `<div class="fld">${lab}<input type="text" id="${f.id}" autocomplete="off"${f.ltr?' dir="ltr"':''}></div>`;
+  if(f.t==='num')return `<div class="fld">${lab}<input type="number" class="num" id="${f.id}" inputmode="numeric" min="0" max="120"></div>`;
+  if(f.t==='area')return `<div class="fld">${lab}<textarea id="${f.id}" rows="${f.rows||4}"${f.ltr?' dir="ltr" lang="en" spellcheck="false" autocorrect="off" autocapitalize="sentences"':''}></textarea>${f.ltr?`<div class="cnt" data-c="${f.id}"></div>`:''}</div>`;
+  if(f.t==='check')return `<label class="chk"><input type="checkbox" id="${f.id}">${esc(f.he)}</label>`;
+  if(f.t==='scale')return `<div class="fld">${head}<div class="scale chips" data-id="${f.id}" data-t="scale"><small>כמעט כלום</small>${[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-i="${n}">${n}</button>`).join('')}<small>כמו בעברית</small></div></div>`;
+  return `<div class="fld">${head}<div class="chips" data-id="${f.id}" data-t="${f.t}">${f.o.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(he(o))}</button>`).join('')}</div></div>`;
+}
+function paintChips(box){
+  const v=st.ans[box.dataset.id],t=box.dataset.t;
+  box.querySelectorAll('.chip').forEach(b=>{const i=+b.dataset.i;let on=false,mark='';
+    if(t==='one'||t==='scale')on=v===i;
+    if(t==='many')on=Array.isArray(v)&&v.includes(i);
+    if(t==='rank'&&Array.isArray(v)&&v.includes(i)){on=true;mark=`<i>${v.indexOf(i)+1}</i>`}
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    if(t==='rank')b.innerHTML=mark+esc(he(findField(box.dataset.id).o[i]));
+  });
+}
+const findField=id=>{for(const sc of S)for(const f of sc.f||[])if(f.id===id)return f};
+function bindFields(sc){
+  for(const f of sc.f){
+    const el=$(f.id);
+    if(el&&f.t==='check'){el.checked=!!st.ans[f.id];el.onchange=()=>{st.ans[f.id]=el.checked;save()};continue}
+    if(el){el.value=st.ans[f.id]??'';const c=card.querySelector(`[data-c="${f.id}"]`);
+      const upd=()=>{if(c){const n=(el.value.match(/[A-Za-z']+/g)||[]).length;c.textContent=n?`${n} words`:''}};upd();
+      el.oninput=()=>{st.ans[f.id]=el.value;upd();save()};continue}
+  }
+  card.querySelectorAll('.chips').forEach(box=>{
+    paintChips(box);
+    box.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i,id=box.dataset.id,t=box.dataset.t;let v=st.ans[id];
+      if(t==='one'||t==='scale')v=v===i?undefined:i;
+      else{v=Array.isArray(v)?v.slice():[];const k=v.indexOf(i);if(k>=0)v.splice(k,1);else if(t!=='rank'||v.length<3)v.push(i)}
+      st.ans[id]=v;paintChips(box);save()};
+  });
+}
+
+/* ---------- screens ---------- */
+function render(){
+  const sc=S[st.i];confirmReset=false;
+  if(hasTTS)speechSynthesis.cancel();
+  const si=sc.s?SI[sc.s]:(sc.k==='done'?9:-1);
+  document.querySelectorAll('.ex').forEach(x=>{const i=+x.dataset.i;x.classList.toggle('done',i<si);x.classList.toggle('now',i===si)});
+  const pct=st.i/(S.length-1);
+  $('car').style.insetInlineStart=`calc(${(pct*100).toFixed(1)}% - ${(pct*64).toFixed(0)}px)`;
+  const left=Math.max(0,Math.round(S.slice(st.i).reduce((a,s)=>a+estSec(s),0)/60));
+  $('eta').textContent=sc.k==='done'?'הגעת':`≈ ${left} דק׳`;
+  $('laneTxt').textContent=si>=0&&si<9?`יציאה ${si+1}: ${SECS[si][2]}`:'';
+  const items=sc.s?S.filter(x=>x.s===sc.s&&(x.k==='mc'||x.k==='dict')):[];
+  $('pos').textContent=items.includes(sc)?`${items.indexOf(sc)+1} / ${items.length}`:'';
+  $('back').style.visibility=st.i===0?'hidden':'visible';
+  $('bar').hidden=sc.k==='done';
+  const nx=$('next');nx.textContent=sc.k==='intro'?'יאללה, מתחילים':sc.k==='mc'?'דלג':sc.k==='speak'?'לסיום':'הבא';
+  nx.className='btn'+(sc.k==='mc'?'':' go');
+  ({intro:rIntro,form:rForm,note:rNote,mc:rMC,dict:rDict,speak:rSpeak,done:rDone})[sc.k](sc);
+  window.scrollTo(0,0);
+}
+function rIntro(){
+  const resume=Object.keys(st.ans).length>0;
+  card.innerHTML=`<h2>היי שי!</h2><div class="en">Hi Shay!</div>
+  <p class="lead">השאלון הזה הוא הצעד הראשון לפני שנבנה לך אפליקציה לאנגלית. הוא יעזור לנו להבין מי אתה, למה אתה צריך אנגלית, מתי יש לך זמן ללמוד, ואיפה האנגלית שלך עומדת היום.</p>
+  <ul class="lead"><li>בערך חצי שעה. אפשר לעצור ולהמשיך אחר כך מאותו טלפון ואותו דפדפן.</li><li>החלק הראשון בעברית, עליך ועל המטרות שלך.</li><li>החלק השני באנגלית: מילים, דקדוק, שמיעה, קריאה וכתיבה. צריך רמקול או אוזניות.</li><li>בסוף שולחים את התוצאות בוואטסאפ, ומקליטים הודעה קולית קצרה.</li></ul>
+  ${resume?`<div class="send"><button class="btn" id="reset" type="button">להתחיל מחדש</button></div>`:''}`;
+  if(resume)$('reset').onclick=()=>{if(!confirmReset){confirmReset=true;$('reset').textContent='בטוח? כל התשובות יימחקו. לחץ שוב';return}
+    Object.assign(st,{i:0,ans:{},t:{},plays:{},start:0,end:0});save();render()};
+}
+function rForm(sc){
+  card.innerHTML=`<h2>${esc(sc.h)}</h2><div class="en">${esc(sc.e)}</div>${sc.sub?`<p class="lead">${esc(sc.sub)}</p>`:''}${sc.f.map(fieldHTML).join('')}`;
+  bindFields(sc);
+}
+function rNote(sc){card.innerHTML=`<h2>${esc(sc.h)}</h2><div class="en">${esc(sc.e)}</div><ul class="lead">${sc.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+const leftTxt=k=>k<=0?'שמעת כבר':k===1?'נשארה עוד השמעה אחת':k===2?'אפשר לשמוע פעמיים':`אפשר לשמוע ${k} פעמים`;
+function playerHTML(id,max){const n=st.plays[id]||0;
+  return `<div class="play"><button class="pbtn" id="pb" type="button"${n>=max?' disabled':''}>${playIcon}<span>${n?'שוב':'השמע'}</span></button><span class="en" id="pl">${leftTxt(max-n)}</span></div>${hasTTS?'':'<div class="warn">הדפדפן הזה לא משמיע קול. אפשר לדלג, או לפתוח את השאלון בכרום.</div>'}`}
+function bindPlayer(sc,max){const b=$('pb');if(!b)return;b.onclick=()=>{if(!hasTTS)return;const n=(st.plays[sc.id]||0)+1;if(n>max)return;st.plays[sc.id]=n;save();say(sc.say,sc.rate||.9);
+  b.querySelector('span').textContent='שוב';if(n>=max)b.disabled=true;$('pl').textContent=leftTxt(max-n)}}
+function rMC(sc){
+  const v=st.ans[sc.id];
+  const q=sc.he?`<div class="q">${esc(sc.q)}</div>`:`<div class="q" dir="ltr" lang="en">${esc(sc.q).replace('___','<span class="bl"></span>')}</div>`;
+  card.innerHTML=`<p class="ins">${INS[sc.s]}</p>${sc.psg?`<div class="psg" dir="ltr" lang="en">${esc(PSG[sc.psg])}</div>`:''}${sc.say?playerHTML(sc.id,2):''}${q}
+  <div class="opts${sc.o.some(o=>o.length>28)?' long':''}"${sc.he?'':' dir="ltr" lang="en"'}>${sc.o.map((o,i)=>`<button type="button" class="opt${v===i?' on':''}" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+  <button type="button" class="idk${v==='idk'?' on':''}">לא יודע · I don't know</button>`;
+  if(sc.say)bindPlayer(sc,2);
+  const pick=val=>{st.ans[sc.id]=val;save();card.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',+b.dataset.i===val));card.querySelector('.idk').classList.toggle('on',val==='idk');setTimeout(()=>go(1),320)};
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  card.querySelector('.idk').onclick=()=>pick('idk');
+}
+function rDict(sc){
+  card.innerHTML=`<p class="ins">הכתבה: הקשב וכתוב באנגלית בדיוק מה שאתה שומע. אפשר לשמוע עד 3 פעמים.</p><div class="en" dir="ltr">Dictation: type exactly what you hear.</div>${playerHTML(sc.id,3)}
+  <textarea id="dictIn" rows="3" dir="ltr" lang="en" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type here..."></textarea>`;
+  bindPlayer(sc,3);const t=$('dictIn');t.value=st.ans.dict||'';t.oninput=()=>{st.ans.dict=t.value;save()};
+}
+const SPEAK=['Introduce yourself: your name, age, family and work. (about 30 seconds)','Tell me what you did yesterday, from morning to evening.','If you were the mayor of your city, what would you change? Why?','Read this out loud: "Last summer we drove to the north with the kids. The weather was perfect, and we stopped at a small restaurant that a friend had recommended. I think it was the best hummus I\'ve ever had."'];
+function rSpeak(){
+  const v=st.ans.spoke;
+  card.innerHTML=`<h2>דיבור</h2><div class="en">Speaking</div>
+  <p class="lead">הקלט הודעה קולית אחת בוואטסאפ (2–3 דקות) ושלח אותה למי ששלח לך את השאלון. ענה באנגלית על השאלות לפי הסדר. אפשר לעצור ולחשוב, ואין צורך להתכונן מראש.</p>
+  <ol class="lead" dir="ltr" lang="en">${SPEAK.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="fld"><div class="lab">ההודעה הקולית:</div><div class="chips" data-id="spoke" data-t="one">${['שלחתי|Sent','אשלח אחר כך|Will send later','מעדיף לדלג|Skipped'].map((o,i)=>`<button type="button" class="chip" data-i="${i}">${he(o)}</button>`).join('')}</div></div>`;
+  const box=card.querySelector('.chips');paintChips(box);
+  box.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.ans.spoke=+b.dataset.i;paintChips(box);save()};
+}
+
+/* ---------- scoring ---------- */
+const LV=['A1','A2','B1','B2','C1'];
+const LVHE={'pre-A1':'מתחיל לגמרי',A1:'בסיסי',A2:'בסיסי פלוס',B1:'בינוני',B2:'טוב',C1:'מתקדם'};
+function skill(s){
+  const it=S.filter(x=>x.k==='mc'&&x.s===s&&st.ans[x.id]!=='noaudio');
+  let ok=0,lev='pre-A1',cumOk=0,cumN=0;
+  for(const x of it)if(st.ans[x.id]===x.a)ok++;
+  for(const L of LV){const g=it.filter(x=>x.lv===L);if(!g.length)continue;const c=g.filter(x=>st.ans[x.id]===x.a).length;cumOk+=c;cumN+=g.length;
+    if(c/g.length>=.5&&cumOk/cumN>=.6)lev=L;else break}
+  return {ok,n:it.length,lev};
+}
+function dictScore(){
+  const w=s=>(s||'').toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+  const a=w(S.find(x=>x.k==='dict').say),b=w(st.ans.dict);if(!b.length)return 0;
+  const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+  return Math.round(100*d[a.length][b.length]/a.length);
+}
+function fmt(f,v){
+  if(v===undefined||v===''||v===null||(Array.isArray(v)&&!v.length))return '—';
+  if(f.t==='one')return en(f.o[v]);
+  if(f.t==='many')return v.map(i=>en(f.o[i])).join(', ');
+  if(f.t==='rank')return v.map((i,k)=>`${k+1}. ${en(f.o[i])}`).join('  ');
+  if(f.t==='scale')return `${v}/5`;
+  if(f.t==='check')return v?'yes':'no';
+  return String(v).trim();
+}
+function report(){
+  const R=['voc','gram','lis','read'].map(s=>[s,skill(s)]);
+  const mins=ms=>Math.round(ms/60000);
+  const tot=Object.values(st.t).reduce((a,b)=>a+b,0);
+  const L=[`SHAY: ENGLISH CHECK-IN`,`Finished ${new Date(st.end||Date.now()).toLocaleString('en-GB')}, about ${mins(tot)} min of active time`,'','== LEVEL ESTIMATES (rough, CEFR) =='];
+  for(const [s,r] of R)L.push(`${SECS[SI[s]][2]}: ${r.ok}/${r.n} → ${r.lev}`);
+  const noA=S.filter(x=>st.ans[x.id]==='noaudio').length;if(noA)L.push(`(${noA} listening items skipped: no audio)`);
+  L.push(`Dictation: ${dictScore()}% of words. Typed: "${(st.ans.dict||'').trim()}"`);
+  L.push(`Listening replays: ${S.filter(x=>x.s==='lis'&&x.say).map(x=>`${x.id}×${st.plays[x.id]||0}`).join(' ')}`);
+  L.push('','== MISSED ITEMS ==');
+  for(const x of S.filter(x=>x.k==='mc')){const v=st.ans[x.id];if(v===x.a||v==='noaudio')continue;
+    L.push(`${x.id} (${x.lv}) ${x.say?'[audio] '+x.say.slice(0,50)+'…':x.he?en(x.q):x.q}  → ${v==='idk'?"didn't know":v===undefined?'skipped':`chose "${x.o[v]}"`}, right: "${x.o[x.a]}"`)}
+  for(const sc of S.filter(x=>x.k==='form')){L.push('',`== ${sc.e.toUpperCase()} ==`);for(const f of sc.f)L.push(`${f.en}: ${fmt(f,st.ans[f.id])}`)}
+  L.push('','== SPEAKING ==',`Voice note: ${st.ans.spoke===undefined?'—':['sent','will send later','skipped'][st.ans.spoke]}`);
+  L.push('','== TIME PER PART ==',SECS.map(s=>`${s[2]} ${mins(st.t[s[0]]||0)}m`).join(' · '));
+  return {R,text:L.join('\n')};
+}
+function rDone(){
+  if(!st.end){st.end=Date.now();save()}
+  const {R,text}=report();
+  const nm={voc:'אוצר מילים',gram:'דקדוק',lis:'שמיעה',read:'קריאה'};
+  card.innerHTML=`<h2>סיימת, כל הכבוד!</h2><div class="en">Done. Thank you, Shay.</div>
+  <p class="lead">זו הערכה ראשונית בלבד, לפי סולם הרמות האירופי (מ־A1 בסיסי ועד C1 מתקדם). עכשיו נשאר רק לשלוח.</p>
+  <div class="res">${R.map(([s,r])=>`<div class="row"><span>${nm[s]}</span><div class="track"><i style="width:${r.n?Math.round(100*r.ok/r.n):0}%"></i></div><b>${r.ok}/${r.n}</b><div class="lv" dir="ltr">${r.lev==='pre-A1'?'A0':r.lev}</div></div>`).join('')}</div>
+  <p class="legend">A1 בסיסי · A2 בסיסי פלוס · B1 בינוני · B2 טוב · C1 מתקדם</p>
+  <div class="send"><a class="btn go" id="wa" target="_blank" rel="noopener">שלח את התוצאות בוואטסאפ</a><button class="btn" id="cp" type="button">העתק</button><button class="btn" id="bk" type="button">חזרה לתשובות</button></div>
+  ${st.ans.spoke===0?'':'<p class="lead">ואל תשכח את ההודעה הקולית מחלק הדיבור.</p>'}
+  <textarea id="out" readonly></textarea>`;
+  $('out').value=text;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(text);
+  $('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText(text);b.textContent='הועתק'}catch(e){$('out').select();b.textContent='סמן והעתק מהתיבה'}};
+  $('bk').onclick=()=>{st.i=S.findIndex(x=>x.k==='intro')+1;save();render()};
+}
+
+/* ---------- nav ---------- */
+function go(d){
+  const sc=S[st.i];
+  if(sc.s)st.t[sc.s]=(st.t[sc.s]||0)+Math.min(Date.now()-enter,600000);
+  if(sc.k==='mc'&&d>0&&st.ans[sc.id]===undefined)st.ans[sc.id]=sc.say&&!hasTTS?'noaudio':undefined;
+  if(st.i===0&&d>0&&!st.start)st.start=Date.now();
+  st.i=Math.max(0,Math.min(S.length-1,st.i+d));enter=Date.now();save();render();
+}
+$('next').onclick=()=>go(1);
+$('back').onclick=()=>go(-1);
+const start=()=>{if(!(st.i>=0&&st.i<S.length))st.i=0;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.ans)Object.assign(st,d);render()}):start();
+}
+</script>
+</body>
+</html>
