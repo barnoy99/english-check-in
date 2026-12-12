@@ -24,3 +24,12 @@ vanilla JS, no build step, hosted on GitHub Pages from this repo (`barnoy99/engl
 - Results come only by WhatsApp. The page stores nothing on a server.
 - UI text for Shay in Hebrew; English content in natural spoken register.
 - Comments in English.
+
+## Ofer's check-in (`ofer/`)
+
+A second intake quiz, for **Ofer** (עופר), live at https://barnoy99.github.io/english-check-in/ofer/.
+Same engine as Shay's, retuned: goal is confident social speaking abroad with friends; learns on the
+train. Sections: about, goals, in conversation, time (train), then vocabulary / grammar / listening
+(A2→C2), natural replies, reading, a WhatsApp voice note. The level ladder treats one failed level as
+a gap, not a stop. `localStorage` key `ofer-en-check-1`: same rule, don't reorder questions once he
+has the link. His app gets its own private repo, `barnoy99/ofer-english`.
