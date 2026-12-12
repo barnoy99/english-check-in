@@ -37,4 +37,6 @@ Goal: confident social speaking abroad with friends; learns on the train.
   for the Hebrew questions that v2 kept with the same ids and options. Keep those ids and option
   lists unchanged, and don't reorder questions while he is answering.
 - v1 (long, A2→C2) is in git history (commit 55f9244).
-- His app gets its own private repo, `barnoy99/ofer-english`.
+- **His app** is built in the private repo `barnoy99/ofer-english` and published here at `ofer/app/`
+  (https://barnoy99.github.io/english-check-in/ofer/app/) by that repo's `build/publish.sh`.
+  Don't edit `ofer/app/` by hand: change it there and republish.
