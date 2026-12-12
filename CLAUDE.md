@@ -28,8 +28,13 @@ vanilla JS, no build step, hosted on GitHub Pages from this repo (`barnoy99/engl
 ## Ofer's check-in (`ofer/`)
 
 A second intake quiz, for **Ofer** (עופר), live at https://barnoy99.github.io/english-check-in/ofer/.
-Same engine as Shay's, retuned: goal is confident social speaking abroad with friends; learns on the
-train. Sections: about, goals, in conversation, time (train), then vocabulary / grammar / listening
-(A2→C2), natural replies, reading, a WhatsApp voice note. The level ladder treats one failed level as
-a gap, not a stop. `localStorage` key `ofer-en-check-1`: same rule, don't reorder questions once he
-has the link. His app gets its own private repo, `barnoy99/ofer-english`.
+Goal: confident social speaking abroad with friends; learns on the train.
+- **v2 (current, 12 Dec 2026): short and simple**, after he found v1 too hard and long. ~20 min:
+  about him, goals and trips, conversations, time and the train, then simple English (10 words,
+  6 slow listening items, 6 natural replies; A1→B1) and a 1-minute voice note with Hebrew hints.
+  No level labels shown to him; the report gives right answers per level, read by hand.
+- `localStorage` key `ofer-en-check-2`. On first load it copies his v1 answers (`ofer-en-check-1`)
+  for the Hebrew questions that v2 kept with the same ids and options. Keep those ids and option
+  lists unchanged, and don't reorder questions while he is answering.
+- v1 (long, A2→C2) is in git history (commit 55f9244).
+- His app gets its own private repo, `barnoy99/ofer-english`.

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1f4f8f">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="עופר, בוא נבדוק את האנגלית">
-<meta property="og:description" content="שאלון של כ־35 דקות לפני שבונים לך אפליקציה לאנגלית">
+<meta property="og:description" content="שאלון קצר, כ־20 דקות, לפני שבונים לך אפליקציה לאנגלית">
 <title>Ofer's English check-in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -30,8 +30,8 @@ header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset
 h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
 h1 span{display:block;font:600 16px/1.3 'Overpass',sans-serif;letter-spacing:0;opacity:.85;margin-top:6px}
 .eta{border:2px solid #fff;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap;font-size:16px}
-.exits{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:20px}
-.ex{border:2px solid rgba(255,255,255,.85);border-radius:7px;padding:5px 2px 4px;text-align:center;font-size:13px;line-height:1.2;background:transparent;color:#fff}
+.exits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:20px}
+.ex{border:2px solid rgba(255,255,255,.85);border-radius:7px;padding:5px 2px 4px;text-align:center;font-size:14px;line-height:1.2;background:transparent;color:#fff}
 .ex b{display:block;font:800 13px/1 'Overpass',sans-serif;opacity:.8}
 .ex.done{background:rgba(255,255,255,.16)}
 .ex.now{background:var(--amber);border-color:var(--amber);color:#1a1a1a}
@@ -112,7 +112,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="pad"><div class="wrap">
     <div class="top">
       <h1>עופר, בוא נבדוק את האנגלית<span dir="ltr">Ofer's English check-in</span></h1>
-      <div class="eta" id="eta">≈ 35 דק׳</div>
+      <div class="eta" id="eta">≈ 20 דק׳</div>
     </div>
     <div class="exits" id="exits"></div>
   </div></div>
@@ -127,150 +127,89 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <script>
 {
-const KEY='ofer-en-check-1';
-const SECS=[['me','עליך','About you'],['goal','מטרות','Goals'],['social','בשיחה','In conversation'],['time','זמן','Time & habits'],['voc','מילים','Vocabulary'],['gram','דקדוק','Grammar'],['lis','שמיעה','Listening'],['reply','תגובות','Replies'],['read','קריאה','Reading'],['speak','דיבור','Speaking']];
+// v2 (Dec 2026): shorter (~20 min) and simpler English, after Ofer found v1 too hard.
+// New storage key; answers to the Hebrew questions he already gave in v1 are carried over
+// (those fields keep v1's ids and option lists exactly, so indexes still match).
+const KEY='ofer-en-check-2',OLD='ofer-en-check-1';
+const SECS=[['me','עליך','About you'],['goal','מטרות','Goals'],['social','בשיחה','In conversation'],['time','זמן','Time'],['words','מילים','Words'],['lis','שמיעה','Listening'],['reply','תגובות','Replies'],['speak','דיבור','Speaking']];
 const SI=Object.fromEntries(SECS.map((s,i)=>[s[0],i]));
-const INS={voc:'בחר את המילה שמתאימה למשפט. השאלות נהיות קשות יותר בכוונה.',gram:'בחר את האפשרות הנכונה. גם כאן זה מתקשה בהדרגה.',lis:'לחץ על הכפתור כדי לשמוע. אפשר לשמוע עד פעמיים.',reply:'מישהו אומר לך משהו בשיחה. בחר את התגובה הכי טבעית, כמו שדובר אנגלית היה עונה.',read:'קרא את הטקסט וענה על השאלה.'};
+const INS={words:'בחר את המילה שמתאימה למשפט. לא בטוח? לחץ "לא יודע", זה בסדר גמור.',lis:'לחץ על הכפתור כדי לשמוע. אפשר לשמוע עד פעמיים.',reply:'מישהו אומר לך משהו. בחר את התשובה הכי מתאימה.'};
 const F=(t,id,he,en,x={})=>Object.assign({t,id,he,en},x);
 const YN3=['כן|Yes','אולי|Maybe','לא|No'];
 
-const PSG={A:`Dana: Guys, change of plans. The boat trip is cancelled because of the wind
-Mike: Noooo. So what now?
-Dana: They said we can do it Thursday instead, same time. Or get a full refund
-Mike: Thursday works for me. Ofer, you in?
-Dana: Btw if anyone's up for it, there's a cooking class at 4 today. I'm going either way`,
-B:`Ask anyone who has lived abroad and they will tell you that the hardest part of speaking a second language is not grammar but timing. In a lively group conversation, the gap between one speaker finishing and the next one starting is often a fraction of a second. Native speakers rarely wait for a pause: they start planning their answer while the other person is still talking. Learners, on the other hand, tend to wait for a silence that never comes, and by the time they have built their sentence, the topic has moved on. The solution, many teachers say, is not to speak more correctly but to speak sooner. Short phrases such as "Oh, that reminds me…" or "Wait, really?" buy you a turn, and the rest of the sentence can follow.`};
-
 const S=[
 {k:'intro'},
-{k:'form',s:'me',h:'קצת עליך',e:'About you',sec:70,f:[
+{k:'form',s:'me',h:'קצת עליך',e:'About you',sec:50,f:[
  F('text','name','איך אתה כותב את השם שלך באותיות לועזיות?','Name in English',{ltr:1}),
  F('num','age','בן כמה אתה?','Age'),
- F('text','city','איפה אתה גר?','Lives in'),
- F('one','native','שפת אם','Native language',{o:['עברית|Hebrew','רוסית|Russian','ערבית|Arabic','אמהרית|Amharic','צרפתית|French','ספרדית|Spanish','אחרת|Other']}),
- F('text','langs','שפות נוספות שאתה מדבר (אם יש)','Other languages')]},
-{k:'form',s:'me',h:'עבודה ומשפחה',e:'Work & family',sec:70,f:[
  F('text','job','במה אתה עובד?','Job / field'),
- F('one','workFreq','כמה אנגלית יש לך היום בעבודה?','English at work',{o:['אין בכלל|None','לפעמים|Sometimes','כל שבוע|Weekly','כל יום|Daily']}),
- F('one','status','מצב משפחתי','Family status',{o:['נשוי|Married','בזוגיות|In a relationship','רווק|Single','גרוש|Divorced','אחר|Other']}),
- F('num','kids','כמה ילדים יש לך?','Children')]},
-{k:'form',s:'me',h:'האנגלית שלך עד היום',e:'English history',sec:90,f:[
+ F('one','workFreq','כמה אנגלית יש לך היום בעבודה?','English at work',{o:['אין בכלל|None','לפעמים|Sometimes','כל שבוע|Weekly','כל יום|Daily']})]},
+{k:'form',s:'me',h:'האנגלית שלך',e:'Your English',sec:70,f:[
  F('one','bagrut','בגרות באנגלית','Bagrut English',{o:['3 יח״ל|3 units','4 יח״ל|4 units','5 יח״ל|5 units','לא עשיתי|None','לא זוכר|Not sure']}),
  F('many','after','איפה עוד למדת או תרגלת מאז? (אפשר כמה)','Learned since school',{o:['קורס|Course','מורה פרטי|Private tutor','אפליקציה (דואולינגו וכו׳)|App (Duolingo etc.)','בצבא|Army','בעבודה|At work','בטיולים בחו״ל|Trips abroad','מסדרות ושירים|Series & songs','כלום מאז התיכון|Nothing since school']}),
- F('text','abroad','גרת פעם בחו״ל, או טיילת הרבה זמן? איפה ולכמה זמן?','Time abroad'),
- F('area','tried','ניסית כבר ללמוד אנגלית? מה עבד, ולמה הפסקת?','Past attempts')]},
-{k:'form',s:'me',h:'איך אתה מרגיש עם האנגלית',e:'Self-assessment',sec:80,f:[
  F('scale','saListen','להבין כשמדברים אליי','Self: understanding speech to him'),
- F('scale','saFast','להבין דוברי אנגלית כשהם מדברים מהר ביניהם','Self: understanding natives talking fast'),
  F('scale','saSpeak','לדבר','Self: speaking'),
- F('scale','saGroup','להשתלב בשיחה בקבוצה','Self: joining a group conversation'),
- F('scale','saRead','לקרוא','Self: reading'),
- F('scale','saWrite','לכתוב','Self: writing'),
- F('scale','saConf','הביטחון לפתוח את הפה','Self: confidence to speak'),
- F('area','hardest','מה הכי קשה לך, או הכי מתסכל?','Hardest / most frustrating')]},
-{k:'form',s:'me',h:'מה מעניין אותך',e:'Interests',sub:'כדי שהשיחות בתרגול יהיו על דברים שאתה באמת אוהב לדבר עליהם.',sec:60,f:[
- F('many','interests','תחומים (אפשר כמה)','Interests',{o:['כדורגל|Football','ספורט אחר|Other sports','טיולים וטבע|Travel & nature','אוכל ומסעדות|Food & restaurants','בירה, יין וברים|Beer, wine & bars','מוזיקה והופעות|Music & gigs','סדרות וסרטים|Series & films','טכנולוגיה|Tech','עסקים וכסף|Business & money','חדשות ופוליטיקה|News & politics','היסטוריה|History','בריאות וכושר|Health & fitness','משפחה וילדים|Family & kids']}),
- F('text','intMore','משהו ספציפי? קבוצה, סדרה, תחביב','Specific interests'),
- F('many','consume','מה אתה כבר רואה או שומע באנגלית?','Already consumes in English',{o:['סדרות עם כתוביות בעברית|Series, Hebrew subs','סדרות עם כתוביות באנגלית|Series, English subs','סדרות בלי כתוביות|Series, no subs','שירים|Songs','יוטיוב|YouTube','פודקאסטים|Podcasts','חדשות|News','כתבות או ספרים|Articles / books','כמעט כלום|Almost nothing']})]},
-{k:'form',s:'goal',h:'למה אנגלית, ולמה עכשיו?',e:'Why now',sec:80,f:[
- F('area','why','מה גרם לך לרצות לשפר את האנגלית עכשיו?','Why now'),
- F('many','where','באילו מצבים תרצה להשתמש באנגלית? (אפשר כמה)','Situations',{o:['להכיר אנשים בטיולים בחו״ל|Meeting people while travelling','שיחה בקבוצה עם מקומיים או תיירים|Group conversations with locals/tourists','שיחת חולין בבר, במסעדה, בהוסטל|Small talk at bars, restaurants, hostels','חברים של חברים מחו״ל|Friends of friends abroad','להסתדר: מלון, מסעדה, השכרת רכב|Getting by: hotel, restaurant, car hire','עבודה|Work','סדרות וסרטים בלי כתוביות|Series without subs','פודקאסטים ויוטיוב|Podcasts & YouTube','לעזור לילדים|Kids\' homework']})]},
-{k:'form',s:'goal',h:'הטיולים',e:'Trips',sec:70,f:[
+ F('scale','saConf','הביטחון לפתוח את הפה','Self: confidence to speak')]},
+{k:'form',s:'goal',h:'מה אתה רוצה',e:'Goals',sec:70,f:[
+ F('many','where','באילו מצבים תרצה להשתמש באנגלית? (אפשר כמה)','Situations',{o:['להכיר אנשים בטיולים בחו״ל|Meeting people while travelling','שיחה בקבוצה עם מקומיים או תיירים|Group conversations with locals/tourists','שיחת חולין בבר, במסעדה, בהוסטל|Small talk at bars, restaurants, hostels','חברים של חברים מחו״ל|Friends of friends abroad','להסתדר: מלון, מסעדה, השכרת רכב|Getting by: hotel, restaurant, car hire','עבודה|Work','סדרות וסרטים בלי כתוביות|Series without subs','פודקאסטים ויוטיוב|Podcasts & YouTube','לעזור לילדים|Kids\' homework']}),
+ F('rank','top3','מה הכי חשוב לך? בחר 3 לפי הסדר: הראשון שתלחץ הוא החשוב ביותר','Top 3 priorities (in order)',{o:['להצליח להיכנס לשיחה|Jumping into conversations','לדבר בשטף, בלי לתרגם בראש|Fluency, no translating in my head','להבין כשמדברים מהר|Understand fast speech','להבין מבטאים שונים|Understand different accents','לספר סיפור או בדיחה|Tell a story or a joke','ביטויים של שיחה וסלנג|Everyday phrases & slang','מבטא והגייה|Pronunciation','דקדוק נכון|Correct grammar']})]},
+{k:'form',s:'goal',h:'הטיולים',e:'Trips',sec:50,f:[
  F('one','tripFreq','כל כמה זמן אתה בחו״ל?','Trips abroad',{o:['פעם בשנתיים או פחות|Every 2+ years','פעם בשנה|Once a year','2–3 פעמים בשנה|2–3 a year','יותר|More often']}),
  F('many','tripWho','עם מי אתה נוסע בדרך כלל?','Travels with',{o:['חברים|Friends','בת זוג / משפחה|Partner / family','לבד|Alone','נסיעות עבודה|Work trips']}),
- F('text','tripWhere','לאן אתם נוסעים בדרך כלל?','Usual destinations'),
- F('text','nextTrip','מתי הטיול הבא, ולאן?','Next trip'),
- F('one','friendsEn','החברים שאתה נוסע איתם מדברים אנגלית יותר טוב ממך?','Friends\' English vs his',{o:['רובם כן|Most do','חלק|Some','בערך כמוני|About the same','פחות ממני|Less than me']})]},
-{k:'form',s:'goal',h:'מה הכי חשוב לך?',e:'Priorities',sec:80,f:[
- F('rank','top3','בחר 3 לפי הסדר: הראשון שתלחץ הוא החשוב ביותר','Top 3 priorities (in order)',{o:['להצליח להיכנס לשיחה|Jumping into conversations','לדבר בשטף, בלי לתרגם בראש|Fluency, no translating in my head','להבין כשמדברים מהר|Understand fast speech','להבין מבטאים שונים|Understand different accents','לספר סיפור או בדיחה|Tell a story or a joke','ביטויים של שיחה וסלנג|Everyday phrases & slang','מבטא והגייה|Pronunciation','דקדוק נכון|Correct grammar']}),
- F('area','success','דמיין את הטיול הבא, בעוד חצי שנה. מה תרצה שיקרה בשיחה באנגלית שהיום לא קורה?','Success: the next trip'),
- F('one','accent','איזה מבטא מעניין אותך?','Accent',{o:['אמריקאי|American','בריטי|British','לא משנה לי|Doesn\'t matter']})]},
-{k:'form',s:'social',h:'כשמדברים סביבך באנגלית',e:'In a conversation',sec:90,f:[
+ F('text','nextTrip','מתי הטיול הבא, ולאן?','Next trip')]},
+{k:'form',s:'social',h:'כשמדברים סביבך באנגלית',e:'In a conversation',sec:80,f:[
  F('one','quiet','כשיש סביבך שיחה באנגלית בקבוצה, מה אתה בדרך כלל עושה?','In a group conversation he usually',{o:['מקשיב ושותק|Listens, stays quiet','זורק מילה או שתיים|Says a word or two','משתתף, אבל במשפטים פשוטים|Joins in, simple sentences','מדבר חופשי|Talks freely']}),
  F('many','stops','מה עוצר אותך? (אפשר כמה)','What stops him',{o:['לא מוצא את המילים בזמן|Can\'t find the words in time','עד שבניתי משפט, השיחה כבר במקום אחר|Conversation moves on before my sentence is ready','פחד לטעות|Fear of mistakes','מתבייש במבטא שלי|Embarrassed by my accent','לא מבין הכל, אז לא בטוח במה מדברים|Don\'t follow everything','החברים מדברים יותר טוב, אז אני נותן להם|Friends speak better, I let them','לא יודע מה להגיד בשיחת חולין|Nothing to say in small talk','שום דבר, אני פשוט מדבר|Nothing, I just talk']}),
- F('one','oneOnOne','מה קל לך יותר?','Easier',{o:['אחד על אחד|One-on-one','בקבוצה|In a group','אין הבדל|No difference']}),
- F('many','accents','אילו מבטאים קשים לך? (אפשר כמה)','Hard accents',{o:['אמריקאי|American','בריטי|British','אוסטרלי|Australian','אירי או סקוטי|Irish / Scottish','הודי|Indian','אירופאים שמדברים אנגלית|Non-native Europeans','לא יודע|Not sure']})]},
-{k:'form',s:'social',h:'שני רגעים',e:'Two moments',sec:120,f:[
- F('area','moment','ספר על פעם בחו״ל שרצית להשתתף בשיחה ולא השתתפת. מה קרה?','A time he wanted to join in and didn\'t'),
- F('area','good','ולהפך: פעם שזה דווקא הלך טוב? מה היה שונה?','A time it went well')]},
-{k:'form',s:'time',h:'כמה זמן יש לך',e:'Time',sec:60,f:[
+ F('area','moment','ספר על פעם בחו״ל שרצית להשתתף בשיחה ולא השתתפת. מה קרה? (לא חובה)','A time he wanted to join in and didn\'t')]},
+{k:'form',s:'time',h:'כמה זמן יש לך',e:'Time',sec:50,f:[
  F('one','minutes','כמה דקות ביום אתה יכול באמת להקדיש? (בכנות)','Minutes per day',{o:['5|5','10|10','15|15','20|20','30|30','45+|45+']}),
  F('one','days','כמה ימים בשבוע?','Days per week',{o:['2–3|2–3','4–5|4–5','כל יום|Every day']}),
  F('many','when','מתי ביום? (אפשר כמה)','When',{o:['ברכבת|On the train','בבוקר לפני העבודה|Early morning','ברכב|Driving','בהפסקות בעבודה|Work breaks','בערב|Evening','בסוף השבוע|Weekends','בהליכה או ספורט|Walking / exercise']})]},
-{k:'form',s:'time',h:'ברכבת',e:'On the train',sec:90,f:[
+{k:'form',s:'time',h:'ברכבת',e:'On the train',sec:70,f:[
  F('one','trainMin','כמה זמן הנסיעה ברכבת, לכיוון אחד?','Train ride, one way',{o:['עד 15 דק׳|Under 15 min','15–30 דק׳|15–30 min','30–45 דק׳|30–45 min','45–60 דק׳|45–60 min','יותר משעה|1h+']}),
  F('one','trainDays','כמה ימים בשבוע אתה ברכבת?','Train days per week',{o:['1–2|1–2','3–4|3–4','5 ומעלה|5+']}),
- F('one','seat','ברכבת אתה בדרך כלל:','On the train he is usually',{o:['יושב|Seated','עומד|Standing','תלוי ביום|Depends']}),
  F('one','listen','אפשר להקשיב שם עם אוזניות?','Can listen with earbuds',{o:YN3}),
  F('one','screen','אפשר להסתכל על המסך וללחוץ על תשובות?','Can use the screen',{o:YN3}),
  F('one','whisper','מוכן לדבר בשקט לעצמך ברכבת? למשל לחזור על משפט בלחש','Will whisper / talk to himself on the train',{o:YN3}),
- F('many','aloudWhere','איפה עוד תוכל לדבר בקול כשאתה לבד? (אפשר כמה)','Where else he can speak aloud',{o:['בהליכה לתחנה או ממנה|Walking to/from the station','ברכב|In the car','בבית|At home','בהליכה או בספורט|Walks / exercise','אין לי מקום כזה|Nowhere really']})]},
-{k:'form',s:'time',h:'איך נוח לך ללמוד',e:'Learning style',sec:80,f:[
- F('one','phone','איזה טלפון יש לך?','Phone',{o:['אייפון|iPhone','אנדרואיד|Android']}),
- F('many','mode','מה הכי כיף או נוח לך? (אפשר כמה)','Preferred modes',{o:['להקשיב|Listening','לקרוא|Reading','לדבר בקול|Speaking aloud','לכתוב|Writing','משחקים ותחרות|Games']}),
- F('one','correct','כשאתה טועה בדיבור:','Corrections',{o:['תתקנו אותי מיד|Correct me right away','תנו לי לדבר ותתקנו בסוף|Let me talk, correct after']}),
- F('one','appLang','ההסברים באפליקציה יהיו:','App instructions in',{o:['בעברית|Hebrew','באנגלית|English','מעורב|Mixed']}),
- F('one','ai','מוכן לנהל שיחה בקול באנגלית עם בינה מלאכותית?','Voice chat with an AI',{o:YN3}),
- F('one','remind','תזכורת בטלפון?','Reminder',{o:['כן|Yes','לא|No']}),
- F('area','more','עוד משהו שחשוב שנדע?','Anything else')]},
-{k:'note',s:'voc',h:'עכשיו קצת אנגלית',e:'The English part',sec:30,p:['זה לא מבחן שעוברים או נכשלים בו. המטרה היא לדעת מאיפה מתחילים.','השאלות נהיות קשות בהדרגה, ובסוף כל חלק הן קשות גם למי שמדבר טוב מאוד. זה בכוונה.','אם אתה לא יודע, לחץ "לא יודע". ניחוש מקלקל את התמונה.','בלי מתרגם, בלי גוגל ובלי AI. רק אתה.']},
-{k:'mc',s:'voc',id:'v1',lv:'A2',q:'We missed the last bus, so we took a ___ back to the hotel.',o:['ticket','taxi','station','road'],a:1},
-{k:'mc',s:'voc',id:'v2',lv:'A2',q:'Excuse me, could you ___ a photo of us, please?',o:['make','do','give','take'],a:3},
-{k:'mc',s:'voc',id:'v3',lv:'B1',q:'Sorry, I didn\'t ___ what you said. The music is too loud.',o:['catch','hold','keep','reach'],a:0},
-{k:'mc',s:'voc',id:'v4',lv:'B1',q:'We should ___ a table. That place gets really busy on Fridays.',o:['order','fill','book','spend'],a:2},
-{k:'mc',s:'voc',id:'v5',lv:'B1',q:'It was great to meet you. Let\'s keep in ___!',o:['hand','touch','line','time'],a:1},
-{k:'mc',s:'voc',id:'v6',lv:'B2',q:'Sorry, I didn\'t mean to ___. Please, go on.',o:['interfere','insist','interrupt','intervene'],a:2},
-{k:'mc',s:'voc',id:'v7',lv:'B2',q:'The hotel looked amazing online, but in real life it was a bit of a ___.',o:['letdown','breakdown','setback','takeover'],a:0},
-{k:'mc',s:'voc',id:'v8',lv:'B2',q:'She told a hilarious story, and the whole table ___ out laughing.',o:['broke','blew','ran','burst'],a:3},
-{k:'mc',s:'voc',id:'v9',lv:'C1',q:'Let\'s not ___ around the bush. What do you really think?',o:['walk','beat','hit','shake'],a:1},
-{k:'mc',s:'voc',id:'v10',lv:'C1',q:'I only got the ___ of what he was saying, but it sounded like a complaint.',o:['gist','core','tip','sense'],a:0},
-{k:'mc',s:'voc',id:'v11',lv:'C1',q:'He\'s usually shy, but after a couple of drinks he really came out of his ___.',o:['box','skin','shell','cage'],a:2},
-{k:'mc',s:'voc',id:'v12',lv:'C2',q:'It was a ___ compliment: it sounded nice, but it was really an insult.',o:['second-hand','backhanded','heavy-handed','underhand'],a:1},
-{k:'mc',s:'voc',id:'v13',lv:'C2',q:'The guide\'s jokes fell ___. Nobody laughed.',o:['down','off','out','flat'],a:3},
-{k:'mc',s:'gram',id:'g1',lv:'A2',q:'How ___ did the tickets cost?',o:['much','many','long','often'],a:0},
-{k:'mc',s:'gram',id:'g2',lv:'A2',q:'I\'m ___ tired to go out tonight.',o:['very','so','too','enough'],a:2},
-{k:'mc',s:'gram',id:'g3',lv:'B1',q:'We ___ dinner when my phone rang.',o:['had','were having','have','are having'],a:1},
-{k:'mc',s:'gram',id:'g4',lv:'B1',q:'I ___ here since Sunday, and I still haven\'t seen the beach.',o:['am','was','have been','will be'],a:2},
-{k:'mc',s:'gram',id:'g5',lv:'B1',q:'Do you mind ___ me the salt?',o:['passing','to pass','pass','passed'],a:0},
-{k:'mc',s:'gram',id:'g6',lv:'B2',q:'I wish I ___ more confident when I speak English.',o:['am','will be','would','were'],a:3},
-{k:'mc',s:'gram',id:'g7',lv:'B2',q:'She ___ be at home. Her car isn\'t outside.',o:['can\'t','mustn\'t','shouldn\'t','doesn\'t have to'],a:0},
-{k:'mc',s:'gram',id:'g8',lv:'B2',q:'He asked me where ___.',o:['was I from','I was from','did I come from','from was I'],a:1},
-{k:'mc',s:'gram',id:'g9',lv:'B2',q:'By the time we got to the party, everyone ___.',o:['has left','was leaving','had left','leaves'],a:2},
-{k:'mc',s:'gram',id:'g10',lv:'C1',q:'Hardly ___ sat down when the band started playing.',o:['we had','had we','did we','we have'],a:1},
-{k:'mc',s:'gram',id:'g11',lv:'C1',q:'___ it not been for our guide, we would have got completely lost.',o:['If','Were','Had','Has'],a:2},
-{k:'mc',s:'gram',id:'g12',lv:'C2',q:'Little ___ that the quiet man at the bar was the owner.',o:['did we know','we knew','we did know','knew we'],a:0},
-{k:'note',s:'lis',h:'שמיעה',e:'Listening',sec:20,p:['תצטרך אוזניות או רמקול. בדוק שהווליום פתוח.','באייפון: ודא שהטלפון לא על מצב שקט, אחרת לא תשמע כלום.','כל קטע אפשר לשמוע פעמיים. השאלות בעברית, כדי לבדוק רק את השמיעה.','זה קול של מחשב, לא של אדם. אם לא שומעים כלום, יש כפתור לדלג.']},
-{k:'mc',s:'lis',id:'l1',lv:'A2',he:1,say:'Hi! I\'m Maya. We only got here this morning, so we haven\'t seen much yet. We\'re staying near the beach for five nights.',rate:.9,q:'כמה לילות הם נשארים?',o:['שלושה','ארבעה','חמישה','שבעה'],a:2},
-{k:'mc',s:'lis',id:'l2',lv:'B1',he:1,say:'Sorry, we\'re fully booked tonight. But if you don\'t mind waiting, there might be a table at the bar in about twenty minutes.',rate:.95,q:'מה המלצר מציע?',o:['לחזור מחר','לחכות בערך עשרים דקות לשולחן בבר','לשבת בחוץ','לקחת את האוכל הביתה'],a:1},
-{k:'mc',s:'lis',id:'l3',lv:'B1',he:1,say:'The tour starts at a quarter to nine, and it\'s forty euros per person. Kids under twelve go free.',rate:1,q:'כמה עולה הסיור למבוגר?',o:['14 יורו','40 יורו','45 יורו','12 יורו'],a:1},
-{k:'mc',s:'lis',id:'l4',lv:'B2',he:1,say:'So we were halfway up the mountain when it started pouring, and of course nobody had brought a jacket. We ended up hiding in this tiny café for two hours, which, honestly, turned out to be the best part of the day.',rate:1.05,q:'מה הדוברת חושבת על מה שקרה?',o:['זה הרס להם את היום','זה יצא החלק הכי טוב ביום','היא כועסת על החברים','הם בסוף הגיעו לפסגה'],a:1},
-{k:'mc',s:'lis',id:'l5',lv:'B2',he:1,say:'Yeah, I\'d love to, but I\'ve got an early start tomorrow. You guys go ahead, though, and send me some pictures!',rate:1.1,q:'מה הדובר אומר?',o:['הוא מצטרף אליהם','הוא יצטרף מאוחר יותר','הוא לא בא, כי הוא קם מוקדם מחר','הוא מבקש שישלחו לו את הכתובת'],a:2},
-{k:'mc',s:'lis',id:'l6',lv:'C1',he:1,say:'I mean, it\'s not that I didn\'t like the city. It\'s just that, you know, with the crowds and the prices, I\'m not sure I\'d go out of my way to go back.',rate:1.1,q:'מה הדובר חושב על העיר?',o:['הוא אהב אותה ובטוח יחזור','הוא לא שנא אותה, אבל לא יתאמץ לחזור אליה','הוא שנא אותה','הוא רוצה לגור בה'],a:1},
-{k:'mc',s:'lis',id:'l7',lv:'C1',he:1,say:'Oh, you\'re from Israel? No way! My cousin did a semester in Haifa. She was always going on about the food. I\'ve been meaning to go for ages, but something always comes up.',rate:1.1,q:'מה נכון?',o:['הדוברת כבר ביקרה בישראל','בת הדודה שלה למדה בחיפה','הדוברת לא אוהבת את האוכל','הדוברת טסה לישראל בחודש הבא'],a:1},
-{k:'mc',s:'lis',id:'l8',lv:'C2',he:1,say:'Don\'t get me wrong, he\'s a lovely guy. But if he tells that story about the camel one more time, I swear I\'m gonna lose it.',rate:1.15,q:'מה הדוברת מרגישה?',o:['היא לא סובלת אותו','היא מחבבת אותו, אבל נמאס לה מהסיפור שהוא חוזר עליו','היא רוצה לשמוע את הסיפור שוב','היא איבדה משהו בטיול'],a:1},
-{k:'dict',s:'lis',id:'dict',say:'We were thinking of grabbing a bite to eat. Do you want to come with us?'},
-{k:'mc',s:'reply',id:'x1',lv:'A2',ctx:'Someone says:',q:'"Nice to meet you!"',o:['Fine, thanks.','Yes, I am.','Nice to meet you too.','Thank you, me too meet.'],a:2},
-{k:'mc',s:'reply',id:'x2',lv:'B1',ctx:'Someone at a bar asks:',q:'"So, what brings you to Lisbon?"',o:['A plane from Tel Aviv.','We\'re here on holiday with some friends.','Lisbon is very beautiful city.','I bring my suitcase.'],a:1},
-{k:'mc',s:'reply',id:'x3',lv:'B1',ctx:'You\'re sitting alone. A stranger asks:',q:'"Sorry, is anyone sitting here?"',o:['No, go ahead.','Yes, sit please.','Nobody is it.','I don\'t sit.'],a:0},
-{k:'mc',s:'reply',id:'x4',lv:'B2',ctx:'Someone asks:',q:'"How\'s your trip going so far?"',o:['It goes well.','So far is good.','Really good, thanks! We\'ve been all over the place.','It\'s going to Rome next.'],a:2},
-{k:'mc',s:'reply',id:'x5',lv:'B2',ctx:'At the end of a fun evening, someone says:',q:'"We should totally hang out again before you leave!"',o:['Yes, we should to meet.','I\'m hanging out now.','Leave? Why I leave?','Definitely! Let me give you my number.'],a:3},
-{k:'mc',s:'reply',id:'x6',lv:'B2',ctx:'Someone told a long story very fast, and you missed the end. You say:',q:'What\'s the most natural thing to say?',o:['Sorry, you lost me at the end there. What happened?','Repeat.','I don\'t understand English.','Again the end, please, slowly.'],a:0},
-{k:'mc',s:'reply',id:'x7',lv:'C1',ctx:'Two people next to you are talking about football. You want to join in:',q:'What\'s the most natural thing to say?',o:['Excuse me, I want to speak about football.','Sorry to butt in, but did you say you support Liverpool?','Stop, I have something to say.','Hello. Football is my hobby.'],a:1},
-{k:'mc',s:'reply',id:'x8',lv:'C1',ctx:'You just landed. Your friend\'s cousin says:',q:'"You must be exhausted after that flight!"',o:['Yes, I must be exhausted.','Yes, the flight was exhausted.','Yeah, I\'m pretty wiped out, to be honest.','No, I\'m boring.'],a:2},
-{k:'form',s:'reply',h:'תשובה בוואטסאפ',e:'A WhatsApp reply',sub:'כתוב באנגלית, בלי מתרגם. טעויות זה בסדר גמור, זה בדיוק מה שאנחנו רוצים לראות.',sec:120,f:[
- F('area','w1','Someone you met on a trip sends you: "Hey! It was so great hanging out with you guys last night. How long are you in town for?" Write your reply (2–4 sentences).','Writing: reply to a new friend',{ltr:1}),
- F('check','wSelf','כתבתי לבד, בלי מתרגם ובלי AI','Wrote it without help')]},
-{k:'mc',s:'read',id:'r1',lv:'B1',he:1,psg:'A',q:'למה בוטל השיט?',o:['כי לא היו מספיק אנשים','בגלל הרוח','כי הסירה התקלקלה','בגלל הגשם'],a:1},
-{k:'mc',s:'read',id:'r2',lv:'B2',he:1,psg:'A',q:'מה דנה תעשה היום בארבע?',o:['תלך לשיעור הבישול רק אם מישהו יצטרף','תחכה לשיט','תלך לשיעור הבישול בכל מקרה','תבקש החזר כספי'],a:2},
-{k:'mc',s:'read',id:'r3',lv:'B2',psg:'B',q:'According to the text, what is the main problem for learners?',o:['Their grammar is too weak.','They wait for a pause, and the conversation moves on.','Native speakers talk too loudly.','They don\'t plan what to say.'],a:1},
-{k:'mc',s:'read',id:'r4',lv:'C1',psg:'B',q:'Phrases like "Wait, really?" are useful because they…',o:['let you take your turn before your full sentence is ready','make your English sound more correct','show that you disagree','end the conversation politely'],a:0},
-{k:'speak',s:'speak',sec:200},
+ F('one','phone','איזה טלפון יש לך?','Phone',{o:['אייפון|iPhone','אנדרואיד|Android']})]},
+{k:'form',s:'time',h:'ועוד קצת',e:'A bit more',sub:'כדי שהשיחות בתרגול יהיו על דברים שאתה אוהב.',sec:50,f:[
+ F('many','interests','מה מעניין אותך? (אפשר כמה)','Interests',{o:['כדורגל|Football','ספורט אחר|Other sports','טיולים וטבע|Travel & nature','אוכל ומסעדות|Food & restaurants','בירה, יין וברים|Beer, wine & bars','מוזיקה והופעות|Music & gigs','סדרות וסרטים|Series & films','טכנולוגיה|Tech','עסקים וכסף|Business & money','חדשות ופוליטיקה|News & politics','היסטוריה|History','בריאות וכושר|Health & fitness','משפחה וילדים|Family & kids']}),
+ F('area','more','עוד משהו שחשוב שנדע? (לא חובה)','Anything else')]},
+{k:'note',s:'words',h:'עכשיו קצת אנגלית',e:'A little English',sec:25,p:['זה לא מבחן, ואין ציון. רק כדי לדעת מאיפה מתחילים.','השאלות קצרות. חלק קלות וחלק פחות, וזה בסדר.','לא יודע? לחץ "לא יודע". זה עוזר לנו יותר מניחוש.','בלי מתרגם ובלי גוגל. רק אתה.']},
+{k:'mc',s:'words',id:'w1',lv:'A1',q:'I\'m ___ Israel.',o:['in','from','at','to'],a:1},
+{k:'mc',s:'words',id:'w2',lv:'A1',q:'Can I have a ___ of water, please?',o:['plate','bag','glass','box'],a:2},
+{k:'mc',s:'words',id:'w3',lv:'A1',q:'We ___ in a small hotel near the beach.',o:['stay','stays','staying','is stay'],a:0},
+{k:'mc',s:'words',id:'w4',lv:'A2',q:'Yesterday we ___ to a great restaurant.',o:['go','gone','going','went'],a:3},
+{k:'mc',s:'words',id:'w5',lv:'A2',q:'How ___ is it? — Ten euros.',o:['many','much','long','old'],a:1},
+{k:'mc',s:'words',id:'w6',lv:'A2',q:'Could you ___ a photo of us, please?',o:['make','do','take','give'],a:2},
+{k:'mc',s:'words',id:'w7',lv:'A2',q:'The beer here is ___ than at the hotel.',o:['cheaper','cheap','more cheap','cheapest'],a:0},
+{k:'mc',s:'words',id:'w8',lv:'B1',q:'Have you ever ___ to London?',o:['was','been','go','visit'],a:1},
+{k:'mc',s:'words',id:'w9',lv:'B1',q:'Sorry, I didn\'t ___ your name.',o:['hold','keep','catch','put'],a:2},
+{k:'mc',s:'words',id:'w10',lv:'B1',q:'It was great to meet you. Let\'s keep in ___!',o:['touch','hand','line','time'],a:0},
+{k:'note',s:'lis',h:'שמיעה',e:'Listening',sec:20,p:['צריך אוזניות או רמקול. באייפון: ודא שהטלפון לא על מצב שקט.','משפטים קצרים, לאט. אפשר לשמוע כל אחד פעמיים.','השאלות בעברית. אם לא שומעים כלום, אפשר לדלג.']},
+{k:'mc',s:'lis',id:'l1',lv:'A1',he:1,say:'Hi, I\'m Tom. I\'m from London.',rate:.8,q:'מאיפה תום?',o:['ניו יורק','לונדון','דבלין','סידני'],a:1},
+{k:'mc',s:'lis',id:'l2',lv:'A1',he:1,say:'We have two kids, a boy and a girl.',rate:.8,q:'כמה ילדים יש להם?',o:['אחד','שניים','שלושה','אין להם ילדים'],a:1},
+{k:'mc',s:'lis',id:'l3',lv:'A2',he:1,say:'The museum opens at ten and closes at six.',rate:.85,q:'מתי המוזיאון נסגר?',o:['10:00','16:00','18:00','20:00'],a:2},
+{k:'mc',s:'lis',id:'l4',lv:'A2',he:1,say:'Let\'s meet at the bar next to the hotel, at eight o\'clock.',rate:.85,q:'איפה נפגשים?',o:['במלון','בבר ליד המלון','בחוף','במסעדה'],a:1},
+{k:'mc',s:'lis',id:'l5',lv:'B1',he:1,say:'Sorry, the kitchen is closed now, but we still have drinks and some snacks.',rate:.9,q:'מה אפשר להזמין עכשיו?',o:['ארוחה מלאה','רק שתייה וחטיפים','שום דבר','רק קפה'],a:1},
+{k:'mc',s:'lis',id:'l6',lv:'B1',he:1,say:'We wanted to go to the beach, but it was raining all day, so we stayed in and played cards.',rate:.9,q:'מה הם עשו?',o:['הלכו לחוף','נשארו בפנים ושיחקו קלפים','הלכו לקניות','ישנו כל היום'],a:1},
+{k:'mc',s:'reply',id:'x1',lv:'A1',q:'"How are you?"',o:['I\'m thirty.','Fine, thanks. And you?','I\'m from Israel.','Yes, please.'],a:1},
+{k:'mc',s:'reply',id:'x2',lv:'A1',q:'"Where are you from?"',o:['I\'m from Israel.','I\'m fine.','It\'s ten o\'clock.','I like it.'],a:0},
+{k:'mc',s:'reply',id:'x3',lv:'A2',q:'"Would you like something to drink?"',o:['Yes, I would like.','I drink every day.','Yes, a beer, please.','Drink is good.'],a:2},
+{k:'mc',s:'reply',id:'x4',lv:'A2',q:'"Is this your first time in Rome?"',o:['Yes, I\'m Rome.','I like pizza.','No, thank you.','No, I was here two years ago.'],a:3},
+{k:'mc',s:'reply',id:'x5',lv:'B1',q:'"So, what do you do?"',o:['I\'m doing fine.','I work in a bank.','I do my homework.','I\'m going to the beach.'],a:1},
+{k:'mc',s:'reply',id:'x6',lv:'B1',q:'"We should meet again before you leave!"',o:['Sure! Let me give you my number.','Leave? Why?','I\'m meeting now.','Yes, we should to meet.'],a:0},
+{k:'speak',s:'speak',sec:120},
 {k:'done'}
 ];
 
-const st={i:0,ans:{},t:{},plays:{},start:0,end:0};
+const st={i:0,ans:{},t:{},plays:{},start:0,end:0,carried:0};
 let enter=Date.now(),confirmReset=false;
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+// Carry over his v1 answers to the Hebrew questions, once.
+try{if(!localStorage.getItem(KEY)){const old=JSON.parse(localStorage.getItem(OLD)||'null');
+  if(old&&old.ans){let n=0;for(const sc of S)for(const f of sc.f||[]){const v=old.ans[f.id];if(v!==undefined&&v!==''&&!(Array.isArray(v)&&!v.length)){st.ans[f.id]=v;n++}}
+    st.carried=n;localStorage.setItem(KEY,JSON.stringify(st))}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>st);
 
@@ -279,7 +218,7 @@ const card=$('card');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const he=o=>o.split('|')[0],en=o=>o.split('|').pop();
 const NS=SECS.length;
-const estSec=sc=>sc.k==='form'?Math.round(sc.sec*.8):sc.sec||({mc:sc.s==='lis'?35:sc.s==='read'?35:sc.s==='reply'?20:16,dict:50,intro:30,done:0}[sc.k]||60);
+const estSec=sc=>sc.k==='form'?Math.round(sc.sec*.8):sc.sec||({mc:sc.s==='lis'?30:sc.s==='reply'?18:15,intro:30,done:0}[sc.k]||60);
 
 $('exits').innerHTML=SECS.map((s,i)=>`<div class="ex" data-i="${i}"><b>${i+1}</b>${s[1]}</div>`).join('');
 
@@ -297,8 +236,7 @@ function fieldHTML(f){
   const head=`<div class="lab">${esc(f.he)}</div>`;
   if(f.t==='text')return `<div class="fld">${lab}<input type="text" id="${f.id}" autocomplete="off"${f.ltr?' dir="ltr"':''}></div>`;
   if(f.t==='num')return `<div class="fld">${lab}<input type="number" class="num" id="${f.id}" inputmode="numeric" min="0" max="120"></div>`;
-  if(f.t==='area')return `<div class="fld">${lab}<textarea id="${f.id}" rows="${f.rows||4}"${f.ltr?' dir="ltr" lang="en" spellcheck="false" autocorrect="off" autocapitalize="sentences"':''}></textarea>${f.ltr?`<div class="cnt" data-c="${f.id}"></div>`:''}</div>`;
-  if(f.t==='check')return `<label class="chk"><input type="checkbox" id="${f.id}">${esc(f.he)}</label>`;
+  if(f.t==='area')return `<div class="fld">${lab}<textarea id="${f.id}" rows="${f.rows||3}"></textarea></div>`;
   if(f.t==='scale')return `<div class="fld">${head}<div class="scale chips" data-id="${f.id}" data-t="scale"><small>כמעט כלום</small>${[1,2,3,4,5].map(n=>`<button type="button" class="chip" data-i="${n}">${n}</button>`).join('')}<small>כמו בעברית</small></div></div>`;
   return `<div class="fld">${head}<div class="chips" data-id="${f.id}" data-t="${f.t}">${f.o.map((o,i)=>`<button type="button" class="chip" data-i="${i}">${esc(he(o))}</button>`).join('')}</div></div>`;
 }
@@ -316,10 +254,7 @@ const findField=id=>{for(const sc of S)for(const f of sc.f||[])if(f.id===id)retu
 function bindFields(sc){
   for(const f of sc.f){
     const el=$(f.id);
-    if(el&&f.t==='check'){el.checked=!!st.ans[f.id];el.onchange=()=>{st.ans[f.id]=el.checked;save()};continue}
-    if(el){el.value=st.ans[f.id]??'';const c=card.querySelector(`[data-c="${f.id}"]`);
-      const upd=()=>{if(c){const n=(el.value.match(/[A-Za-z']+/g)||[]).length;c.textContent=n?`${n} words`:''}};upd();
-      el.oninput=()=>{st.ans[f.id]=el.value;upd();save()};continue}
+    if(el){el.value=st.ans[f.id]??'';el.oninput=()=>{st.ans[f.id]=el.value;save()}}
   }
   card.querySelectorAll('.chips').forEach(box=>{
     paintChips(box);
@@ -341,38 +276,39 @@ function render(){
   const left=Math.max(0,Math.round(S.slice(st.i).reduce((a,s)=>a+estSec(s),0)/60));
   $('eta').textContent=sc.k==='done'?'הגעת':`≈ ${left} דק׳`;
   $('laneTxt').textContent=si>=0&&si<NS?`תחנה ${si+1}: ${SECS[si][2]}`:'';
-  const items=sc.s?S.filter(x=>x.s===sc.s&&(x.k==='mc'||x.k==='dict')):[];
+  const items=sc.s?S.filter(x=>x.s===sc.s&&x.k==='mc'):[];
   $('pos').textContent=items.includes(sc)?`${items.indexOf(sc)+1} / ${items.length}`:'';
   $('back').style.visibility=st.i===0?'hidden':'visible';
   $('bar').hidden=sc.k==='done';
   const nx=$('next');nx.textContent=sc.k==='intro'?'יאללה, מתחילים':sc.k==='mc'?'דלג':sc.k==='speak'?'לסיום':'הבא';
   nx.className='btn'+(sc.k==='mc'?'':' go');
-  ({intro:rIntro,form:rForm,note:rNote,mc:rMC,dict:rDict,speak:rSpeak,done:rDone})[sc.k](sc);
+  ({intro:rIntro,form:rForm,note:rNote,mc:rMC,speak:rSpeak,done:rDone})[sc.k](sc);
   window.scrollTo(0,0);
 }
 function rIntro(){
   const resume=Object.keys(st.ans).length>0;
   card.innerHTML=`<h2>היי עופר!</h2><div class="en" dir="ltr">Hi Ofer!</div>
-  <p class="lead">השאלון הזה הוא הצעד הראשון לפני שנבנה לך אפליקציה לאנגלית, כזו שתעזור לך להרגיש בנוח לדבר, במיוחד בחו״ל עם חברים ואנשים חדשים. הוא יעזור לנו להבין מה אתה רוצה, מתי יש לך זמן, ואיפה האנגלית שלך עומדת היום.</p>
-  <ul class="lead"><li>בערך 35 דקות. אפשר לעצור ולהמשיך אחר כך מאותו טלפון ואותו דפדפן, גם בכמה נסיעות ברכבת.</li><li>החלק הראשון בעברית: עליך, על המטרות ועל הזמן שלך.</li><li>החלק השני באנגלית: מילים, דקדוק, שמיעה, תגובות בשיחה וקריאה. לשמיעה צריך אוזניות.</li><li>בסוף שולחים את התוצאות בוואטסאפ, ומקליטים הודעה קולית קצרה, כשנוח (לא חייבים ברכבת).</li></ul>
-  ${resume?`<div class="send"><button class="btn" id="reset" type="button">להתחיל מחדש</button></div>`:''}`;
-  if(resume)$('reset').onclick=()=>{if(!confirmReset){confirmReset=true;$('reset').textContent='בטוח? כל התשובות יימחקו. לחץ שוב';return}
-    Object.assign(st,{i:0,ans:{},t:{},plays:{},start:0,end:0});save();render()};
+  <p class="lead">גרסה חדשה, קצרה וקלה יותר. המטרה: לבנות לך אפליקציה שתעזור לך להרגיש בנוח לדבר אנגלית, במיוחד בחו״ל עם חברים ואנשים חדשים.</p>
+  <ul class="lead"><li>בערך 20 דקות. אפשר לעצור ולהמשיך אחר כך מאותו טלפון ואותו דפדפן.</li><li>רוב הזמן בעברית: עליך, על מה שאתה רוצה ועל הזמן שלך.</li><li>אחר כך קצת אנגלית פשוטה: מילים, שמיעה (צריך אוזניות) ותשובות קצרות. אין ציון, ואין עובר או נכשל.</li><li>בסוף שולחים את התשובות בוואטסאפ, ומקליטים הודעה קולית קצרה כשנוח.</li></ul>
+  ${st.carried?`<p class="lead">על חלק מהשאלות כבר ענית בגרסה הקודמת. שמרנו את התשובות, אז זה ילך מהר.</p>`:''}
+  ${resume&&!st.carried?`<div class="send"><button class="btn" id="reset" type="button">להתחיל מחדש</button></div>`:''}`;
+  const r=$('reset');if(r)r.onclick=()=>{if(!confirmReset){confirmReset=true;r.textContent='בטוח? כל התשובות יימחקו. לחץ שוב';return}
+    Object.assign(st,{i:0,ans:{},t:{},plays:{},start:0,end:0,carried:0});save();render()};
 }
 function rForm(sc){
   card.innerHTML=`<h2>${esc(sc.h)}</h2><div class="en">${esc(sc.e)}</div>${sc.sub?`<p class="lead">${esc(sc.sub)}</p>`:''}${sc.f.map(fieldHTML).join('')}`;
   bindFields(sc);
 }
 function rNote(sc){card.innerHTML=`<h2>${esc(sc.h)}</h2><div class="en">${esc(sc.e)}</div><ul class="lead">${sc.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
-const leftTxt=k=>k<=0?'שמעת כבר':k===1?'נשארה עוד השמעה אחת':k===2?'אפשר לשמוע פעמיים':`אפשר לשמוע ${k} פעמים`;
+const leftTxt=k=>k<=0?'שמעת כבר':k===1?'נשארה עוד השמעה אחת':'אפשר לשמוע פעמיים';
 function playerHTML(id,max){const n=st.plays[id]||0;
   return `<div class="play"><button class="pbtn" id="pb" type="button"${n>=max?' disabled':''}>${playIcon}<span>${n?'שוב':'השמע'}</span></button><span class="en" id="pl">${leftTxt(max-n)}</span></div>${hasTTS?'':'<div class="warn">הדפדפן הזה לא משמיע קול. אפשר לדלג, או לפתוח את השאלון בספארי או בכרום.</div>'}`}
 function bindPlayer(sc,max){const b=$('pb');if(!b)return;b.onclick=()=>{if(!hasTTS)return;const n=(st.plays[sc.id]||0)+1;if(n>max)return;st.plays[sc.id]=n;save();say(sc.say,sc.rate||.9);
   b.querySelector('span').textContent='שוב';if(n>=max)b.disabled=true;$('pl').textContent=leftTxt(max-n)}}
 function rMC(sc){
   const v=st.ans[sc.id];
-  const q=sc.he?`<div class="q">${esc(sc.q)}</div>`:`${sc.ctx?`<p class="ctx" dir="ltr" lang="en">${esc(sc.ctx)}</p>`:''}<div class="q" dir="ltr" lang="en">${esc(sc.q).replace('___','<span class="bl"></span>')}</div>`;
-  card.innerHTML=`<p class="ins">${INS[sc.s]}</p>${sc.psg?`<div class="psg" dir="ltr" lang="en">${esc(PSG[sc.psg])}</div>`:''}${sc.say?playerHTML(sc.id,2):''}${q}
+  const q=sc.he?`<div class="q">${esc(sc.q)}</div>`:`<div class="q" dir="ltr" lang="en">${esc(sc.q).replace('___','<span class="bl"></span>')}</div>`;
+  card.innerHTML=`<p class="ins">${INS[sc.s]}</p>${sc.say?playerHTML(sc.id,2):''}${q}
   <div class="opts${sc.o.some(o=>o.length>28)?' long':''}"${sc.he?'':' dir="ltr" lang="en"'}>${sc.o.map((o,i)=>`<button type="button" class="opt${v===i?' on':''}" data-i="${i}">${esc(o)}</button>`).join('')}</div>
   <button type="button" class="idk${v==='idk'?' on':''}">לא יודע · I don't know</button>`;
   if(sc.say)bindPlayer(sc,2);
@@ -380,40 +316,25 @@ function rMC(sc){
   card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
   card.querySelector('.idk').onclick=()=>pick('idk');
 }
-function rDict(sc){
-  card.innerHTML=`<p class="ins">הכתבה: הקשב וכתוב באנגלית בדיוק מה שאתה שומע. אפשר לשמוע עד 3 פעמים.</p><div class="en" dir="ltr">Dictation: type exactly what you hear.</div>${playerHTML(sc.id,3)}
-  <textarea id="dictIn" rows="3" dir="ltr" lang="en" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type here..."></textarea>`;
-  bindPlayer(sc,3);const t=$('dictIn');t.value=st.ans.dict||'';t.oninput=()=>{st.ans.dict=t.value;save()};
-}
-const SPEAK=['You\'re at a bar abroad. Someone asks you: "So, where are you guys from?" Answer, say a bit about yourself, and ask them something back.','Tell me about the best (or the worst) moment you\'ve had on a trip.','Your friends can\'t decide where to eat tonight. Tell them what you think, and try to convince them.','Read this out loud: "We were going to leave early, but then we got talking to a couple from Melbourne, and before we knew it, it was two in the morning. They\'ve already invited us to stay with them if we ever make it to Australia."'];
+const SPEAK=[['Say hello and introduce yourself: your name, where you\'re from, and what you do.','הצג את עצמך: שם, מאיפה אתה ובמה אתה עובד.'],['Tell me about a trip you liked. Where did you go? What did you do there?','ספר על טיול שאהבת: לאן נסעת ומה עשיתם.'],['Read this out loud: "Hi! Nice to meet you. We\'re from Israel. We\'re here for a week with some friends."','קרא בקול את המשפטים.']];
 function rSpeak(){
   card.innerHTML=`<h2>דיבור</h2><div class="en">Speaking</div>
-  <p class="lead">הקלט הודעה קולית אחת בוואטסאפ (2–3 דקות) ושלח אותה למי ששלח לך את השאלון. ענה באנגלית על השאלות לפי הסדר. אפשר לעצור ולחשוב, ואין צורך להתכונן מראש. טעויות זה בסדר: רק אנחנו נשמע את זה.</p>
-  <p class="lead">אם אתה ברכבת, אפשר לסמן "אשלח אחר כך" ולהקליט כשתהיה לבד.</p>
-  <ol class="lead" dir="ltr" lang="en">${SPEAK.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <p class="lead">הקלט הודעה קולית אחת בוואטסאפ ושלח אותה למי ששלח לך את השאלון. גם דקה אחת זה מצוין. ענה באנגלית, איך שיוצא. נתקעת? תגיד את המילה בעברית ותמשיך. רק אנחנו נשמע את זה.</p>
+  <p class="lead">אם אתה ברכבת, סמן "אשלח אחר כך" והקלט כשתהיה לבד.</p>
+  <ol class="lead">${SPEAK.map(([e,h])=>`<li><span dir="ltr" lang="en" style="display:block">${esc(e)}</span><small class="en">${esc(h)}</small></li>`).join('')}</ol>
   <div class="fld"><div class="lab">ההודעה הקולית:</div><div class="chips" data-id="spoke" data-t="one">${['שלחתי|Sent','אשלח אחר כך|Will send later','מעדיף לדלג|Skipped'].map((o,i)=>`<button type="button" class="chip" data-i="${i}">${he(o)}</button>`).join('')}</div></div>`;
   const box=card.querySelector('.chips');paintChips(box);
   box.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.ans.spoke=+b.dataset.i;paintChips(box);save()};
 }
 
-/* ---------- scoring ---------- */
-const LV=['A2','B1','B2','C1','C2'];
-// Level = the highest level passed (half its items right, 60% right up to there).
-// One failed level is treated as a gap, not a stop (Shay's quiz stopped at the first miss).
+/* ---------- report ---------- */
+// No level labels on screen or in the text he sends: raw counts per level only; we read the level by hand.
+const LV=['A1','A2','B1'];
 function skill(s){
-  const it=S.filter(x=>x.k==='mc'&&x.s===s&&st.ans[x.id]!=='noaudio');
-  let ok=0,lev='A1',cumOk=0,cumN=0,miss=0;const by=[];
+  const it=S.filter(x=>x.k==='mc'&&x.s===s&&st.ans[x.id]!=='noaudio');let ok=0;const by=[];
   for(const x of it)if(st.ans[x.id]===x.a)ok++;
-  for(const L of LV){const g=it.filter(x=>x.lv===L);if(!g.length)continue;const c=g.filter(x=>st.ans[x.id]===x.a).length;cumOk+=c;cumN+=g.length;by.push(`${L} ${c}/${g.length}`);
-    if(miss<2){if(c/g.length>=.5&&cumOk/cumN>=.6){lev=L;miss=0}else miss++}}
-  return {ok,n:it.length,lev,by:by.join(' · ')};
-}
-function dictScore(){
-  const w=s=>(s||'').toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
-  const a=w(S.find(x=>x.k==='dict').say),b=w(st.ans.dict);if(!b.length)return 0;
-  const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
-  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
-  return Math.round(100*d[a.length][b.length]/a.length);
+  for(const L of LV){const g=it.filter(x=>x.lv===L);if(g.length)by.push(`${L} ${g.filter(x=>st.ans[x.id]===x.a).length}/${g.length}`)}
+  return {ok,n:it.length,by:by.join(' · ')};
 }
 function fmt(f,v){
   if(v===undefined||v===''||v===null||(Array.isArray(v)&&!v.length))return '—';
@@ -421,36 +342,29 @@ function fmt(f,v){
   if(f.t==='many')return v.map(i=>en(f.o[i])).join(', ');
   if(f.t==='rank')return v.map((i,k)=>`${k+1}. ${en(f.o[i])}`).join('  ');
   if(f.t==='scale')return `${v}/5`;
-  if(f.t==='check')return v?'yes':'no';
   return String(v).trim();
 }
-const SK=['voc','gram','lis','reply','read'];
 function report(){
-  const R=SK.map(s=>[s,skill(s)]);
   const mins=ms=>Math.round(ms/60000);
   const tot=Object.values(st.t).reduce((a,b)=>a+b,0);
-  const L=[`OFER: ENGLISH CHECK-IN`,`Finished ${new Date(st.end||Date.now()).toLocaleString('en-GB')}, about ${mins(tot)} min of active time`,'','== LEVEL ESTIMATES (rough, CEFR; A1 = A1 or below) =='];
-  for(const [s,r] of R)L.push(`${SECS[SI[s]][2]}: ${r.ok}/${r.n} → ${r.lev}   (${r.by})`);
+  const L=[`OFER: ENGLISH CHECK-IN (short version)`,`Finished ${new Date(st.end||Date.now()).toLocaleString('en-GB')}, about ${mins(tot)} min${st.carried?`, ${st.carried} answers carried over from the long version`:''}`,'','== ENGLISH (right answers per level) =='];
+  for(const s of ['words','lis','reply']){const r=skill(s);L.push(`${SECS[SI[s]][2]}: ${r.ok}/${r.n}   (${r.by})`)}
   const noA=S.filter(x=>st.ans[x.id]==='noaudio').length;if(noA)L.push(`(${noA} listening items skipped: no audio)`);
-  L.push(`Dictation: ${dictScore()}% of words. Typed: "${(st.ans.dict||'').trim()}"`);
-  L.push(`Listening replays: ${S.filter(x=>x.s==='lis'&&x.say).map(x=>`${x.id}×${st.plays[x.id]||0}`).join(' ')}`);
-  L.push('','== MISSED ITEMS ==');
+  L.push(`Listening replays: ${S.filter(x=>x.s==='lis'&&x.k==='mc').map(x=>`${x.id}×${st.plays[x.id]||0}`).join(' ')}`);
+  L.push('','== NOT RIGHT ==');
   for(const x of S.filter(x=>x.k==='mc')){const v=st.ans[x.id];if(v===x.a||v==='noaudio')continue;
-    L.push(`${x.id} (${x.lv}) ${x.say?'[audio] '+x.say.slice(0,50)+'…':x.he?x.q:x.q}  → ${v==='idk'?"didn't know":v===undefined?'skipped':`chose "${x.o[v]}"`}, right: "${x.o[x.a]}"`)}
+    L.push(`${x.id} (${x.lv}) ${x.say?'[audio] '+x.say.slice(0,45)+'…':x.q}  → ${v==='idk'?"didn't know":v===undefined?'skipped':`chose "${x.o[v]}"`}, right: "${x.o[x.a]}"`)}
   for(const sc of S.filter(x=>x.k==='form')){L.push('',`== ${sc.e.toUpperCase()} ==`);for(const f of sc.f)L.push(`${f.en}: ${fmt(f,st.ans[f.id])}`)}
   L.push('','== SPEAKING ==',`Voice note: ${st.ans.spoke===undefined?'—':['sent','will send later','skipped'][st.ans.spoke]}`);
   L.push('','== TIME PER PART ==',SECS.map(s=>`${s[2]} ${mins(st.t[s[0]]||0)}m`).join(' · '));
-  return {R,text:L.join('\n')};
+  return L.join('\n');
 }
 function rDone(){
   if(!st.end){st.end=Date.now();save()}
-  const {R,text}=report();
-  const nm={voc:'אוצר מילים',gram:'דקדוק',lis:'שמיעה',reply:'תגובות בשיחה',read:'קריאה'};
-  card.innerHTML=`<h2>סיימת, כל הכבוד!</h2><div class="en" dir="ltr">Done. Thank you, Ofer.</div>
-  <p class="lead">זו הערכה ראשונית בלבד, לפי סולם הרמות האירופי (מ־A1 בסיסי ועד C2 כמעט שפת אם). עכשיו נשאר רק לשלוח.</p>
-  <div class="res">${R.map(([s,r])=>`<div class="row"><span>${nm[s]}</span><div class="track"><i style="width:${r.n?Math.round(100*r.ok/r.n):0}%"></i></div><b>${r.ok}/${r.n}</b><div class="lv" dir="ltr">${r.lev}</div></div>`).join('')}</div>
-  <p class="legend">A1 בסיסי · A2 בסיסי פלוס · B1 בינוני · B2 טוב · C1 מתקדם · C2 כמעט שפת אם</p>
-  <div class="send"><a class="btn go" id="wa" target="_blank" rel="noopener">שלח את התוצאות בוואטסאפ</a><button class="btn" id="cp" type="button">העתק</button><button class="btn" id="bk" type="button">חזרה לתשובות</button></div>
+  const text=report();
+  card.innerHTML=`<h2>סיימת, תודה!</h2><div class="en" dir="ltr">Done. Thank you, Ofer.</div>
+  <p class="lead">זהו. עכשיו רק לשלוח את התשובות, ומשם נבנה לך תוכנית שמתחילה בדיוק מהמקום שלך.</p>
+  <div class="send"><a class="btn go" id="wa" target="_blank" rel="noopener">שלח בוואטסאפ</a><button class="btn" id="cp" type="button">העתק</button><button class="btn" id="bk" type="button">חזרה לתשובות</button></div>
   ${st.ans.spoke===0?'':'<p class="lead">ואל תשכח את ההודעה הקולית מחלק הדיבור.</p>'}
   <textarea id="out" readonly></textarea>`;
   $('out').value=text;
